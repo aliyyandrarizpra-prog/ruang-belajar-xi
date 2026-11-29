@@ -1,9 +1,43 @@
 (() => {
-  const questions = [...window.Q_PANCASILA, ...window.Q_EXTRA_PANCASILA, ...window.Q_BAHASA, ...window.Q_EXTRA_BAHASA, ...window.Q_PABP, ...window.Q_EXTRA_PABP];
+  const sourceQuestions = [...window.Q_PANCASILA, ...window.Q_EXTRA_PANCASILA, ...window.Q_BAHASA, ...window.Q_EXTRA_BAHASA, ...window.Q_PABP, ...window.Q_EXTRA_PABP];
+  const answerOrderVersion = "balanced-a-e-v1";
+  const optionIndexMaps = new Map();
+  function balanceAnswerPositions(questionList) {
+    const counts = { pancasila: [0,0,0,0,0], bahasa: [0,0,0,0,0], pabp: [0,0,0,0,0] };
+    const seen = { pancasila: 0, bahasa: 0, pabp: 0 };
+    return questionList.map(question => {
+      const subjectCounts = counts[question.subject];
+      const tieStart = seen[question.subject] % 5;
+      const correctIndexes = [...question.answer].sort((a,b) => a-b);
+      const newAnswer = question.options.map((_, index) => index)
+        .sort((a,b) => subjectCounts[a] - subjectCounts[b] || ((a - tieStart + 5) % 5) - ((b - tieStart + 5) % 5))
+        .slice(0, correctIndexes.length)
+        .sort((a,b) => a-b);
+      const nextOptions = new Array(question.options.length);
+      const oldToNew = new Array(question.options.length);
+      correctIndexes.forEach((oldIndex, position) => {
+        const newIndex = newAnswer[position];
+        nextOptions[newIndex] = question.options[oldIndex];
+        oldToNew[oldIndex] = newIndex;
+        subjectCounts[newIndex]++;
+      });
+      const distractors = question.options.map((option, index) => ({ option, index })).filter(item => !question.answer.includes(item.index));
+      const openPositions = nextOptions.map((_, index) => index).filter(index => !newAnswer.includes(index));
+      distractors.forEach((item, position) => {
+        const newIndex = openPositions[position];
+        nextOptions[newIndex] = item.option;
+        oldToNew[item.index] = newIndex;
+      });
+      optionIndexMaps.set(question.id, oldToNew);
+      seen[question.subject]++;
+      return { ...question, options: nextOptions, answer: newAnswer };
+    });
+  }
+  const questions = balanceAnswerPositions(sourceQuestions);
   const subjectNames = { pancasila: "Pendidikan Pancasila", bahasa: "Bahasa Indonesia", pabp: "PABP" };
   const subjectCounts = { pancasila: 80, bahasa: 80, pabp: 80 };
   const storeKey = "ruang-belajar-xi-v1";
-  const emptyState = { answers: {}, kisiDone: {} };
+  const emptyState = { answers: {}, kisiDone: {}, answerOrderVersion };
   let state = loadState();
   let activeView = "home";
   let activeKisi = "pancasila";
@@ -17,8 +51,20 @@
   function loadState() {
     try {
       const saved = JSON.parse(localStorage.getItem(storeKey) || "{}");
-      return { ...emptyState, ...saved, answers: saved.answers || {}, kisiDone: saved.kisiDone || {} };
-    } catch { return structuredClone(emptyState); }
+      const loaded = { ...emptyState, ...saved, answers: saved.answers || {}, kisiDone: saved.kisiDone || {} };
+      if (saved.answerOrderVersion !== answerOrderVersion) {
+        Object.entries(loaded.answers).forEach(([questionId, answer]) => {
+          const oldToNew = optionIndexMaps.get(questionId);
+          if (!oldToNew || !Array.isArray(answer.selected)) return;
+          answer.selected = answer.selected.map(index => oldToNew[index]).filter(Number.isInteger);
+        });
+        loaded.answerOrderVersion = answerOrderVersion;
+        if (Object.keys(loaded.answers).length || Object.keys(loaded.kisiDone).length) {
+          try { localStorage.setItem(storeKey, JSON.stringify(loaded)); } catch {}
+        }
+      }
+      return loaded;
+    } catch { return { ...emptyState }; }
   }
 
   function saveState(message = "Tersimpan di perangkat ini.") {
@@ -140,7 +186,8 @@
     document.getElementById("question-content").innerHTML = `
       <div class="question-topic">${escapeHTML(question.topic)}</div>
       <p class="stimulus">${escapeHTML(question.stimulus)}</p>
-      <h2 class="question-prompt">${escapeHTML(question.prompt)}</h2>`;
+      <h2 class="question-prompt">${escapeHTML(question.prompt)}</h2>
+      ${question.answer.length > 1 ? `<p class="answer-instruction">Soal ini membutuhkan lebih dari satu jawaban. Pilih ${question.answer.length} opsi yang benar.</p>` : ""}`;
     const feedback = document.getElementById("answer-feedback");
     if (quizMode === "practice" && answer.submitted) {
       const correct = isCorrect(question, answer.selected);
@@ -263,6 +310,29 @@
     return window.KISI.pabp.map(([number, group, title, detail]) => ({ id: `pabp-${number}`, number, group, title, detail }));
   }
 
+  function materialIndexForKisiEntry(entry) {
+    const titlesBySubject = {
+      pancasila: {
+        "Konstitusi": "Konstitusi dan UUD 1945",
+        "Sejarah konstitusi": "Periodisasi konstitusi Indonesia",
+        "Hierarki peraturan": "Hierarki peraturan dan pengujian",
+        "Hak dan kewajiban": "Hak, kewajiban, dan demokrasi digital"
+      },
+      bahasa: {
+        "Teks Prosedur": "Teks prosedur",
+        "Teks Resensi": "Teks resensi"
+      },
+      pabp: {
+        "Bab 1": "Berpikir kritis dan mencintai IPTEK",
+        "Bab 2": "Janji, syukur, lisan, dan menjaga kehormatan",
+        "Bab 3": "Menjauhi perkelahian, khamr, dan narkoba"
+      }
+    };
+    const isTemporalConjunction = activeKisi === "bahasa" && entry.title.toLocaleLowerCase("id").includes("konjungsi temporal");
+    const title = isTemporalConjunction ? "Konjungsi temporal" : titlesBySubject[activeKisi]?.[entry.group];
+    return window.MATERI.findIndex(item => item.subject === activeKisi && item.title === title);
+  }
+
   function renderKisi() {
     const search = document.getElementById("kisi-search").value.trim().toLocaleLowerCase("id");
     const notice = document.getElementById("kisi-notice");
@@ -282,7 +352,10 @@
       if (!groups.has(entry.group)) groups.set(entry.group, []);
       groups.get(entry.group).push(entry);
     });
-    document.getElementById("kisi-content").innerHTML = [...groups.entries()].map(([group, rows]) => `<section class="kisi-group"><div class="kisi-group-heading"><h2>${escapeHTML(group)}</h2><span>${rows.length} indikator</span></div>${rows.map(entry => `<label class="kisi-row"><span class="kisi-number">${entry.number}</span><span class="kisi-copy"><strong>${escapeHTML(entry.title)}</strong><p>${escapeHTML(entry.detail)}</p></span><input class="kisi-check" type="checkbox" data-kisi-check="${entry.id}" aria-label="Tandai ${escapeHTML(entry.title)} sudah dipahami" ${state.kisiDone[entry.id] ? "checked" : ""}></label>`).join("")}</section>`).join("");
+    document.getElementById("kisi-content").innerHTML = [...groups.entries()].map(([group, rows]) => `<section class="kisi-group"><div class="kisi-group-heading"><h2>${escapeHTML(group)}</h2><span>${rows.length} indikator</span></div>${rows.map(entry => {
+      const materialIndex = materialIndexForKisiEntry(entry);
+      return `<div class="kisi-row"><span class="kisi-number">${entry.number}</span><button class="kisi-copy kisi-open" type="button" data-kisi-open="${materialIndex}" ${materialIndex < 0 ? "disabled" : ""}><strong>${escapeHTML(entry.title)}</strong><p>${escapeHTML(entry.detail)}</p><span class="kisi-open-label">Buka materi</span></button><label class="kisi-check-wrap"><input class="kisi-check" type="checkbox" data-kisi-check="${entry.id}" aria-label="Tandai ${escapeHTML(entry.title)} sudah dipahami" ${state.kisiDone[entry.id] ? "checked" : ""}></label></div>`;
+    }).join("")}</section>`).join("");
   }
 
   function renderMaterials() {
@@ -305,6 +378,12 @@
     if (subjectButton) { startQuiz(subjectButton.dataset.startSubject, "practice", subjectButton.dataset.resume === "true"); return; }
     const kisiButton = event.target.closest("[data-kisi-subject]");
     if (kisiButton) { setKisiSubject(kisiButton.dataset.kisiSubject); return; }
+    const kisiOpenButton = event.target.closest("[data-kisi-open]");
+    if (kisiOpenButton && !kisiOpenButton.disabled) {
+      activeMaterial = Number(kisiOpenButton.dataset.kisiOpen);
+      showView("materi");
+      return;
+    }
     const materialButton = event.target.closest("[data-material]");
     if (materialButton) { activeMaterial = Number(materialButton.dataset.material); renderMaterials(); return; }
     const optionButton = event.target.closest("[data-option]");
