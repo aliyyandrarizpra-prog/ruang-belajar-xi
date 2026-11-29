@@ -22,7 +22,7 @@
         subjectCounts[newIndex]++;
       });
       const distractors = question.options.map((option, index) => ({ option, index })).filter(item => !question.answer.includes(item.index));
-      const openPositions = nextOptions.map((_, index) => index).filter(index => !newAnswer.includes(index));
+      const openPositions = Array.from({ length: nextOptions.length }, (_, index) => index).filter(index => !newAnswer.includes(index));
       distractors.forEach((item, position) => {
         const newIndex = openPositions[position];
         nextOptions[newIndex] = item.option;
