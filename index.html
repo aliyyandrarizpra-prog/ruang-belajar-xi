@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3eee4">
+  <meta name="description" content="Belajar materi ASAS kelas XI, membaca kisi-kisi, dan berlatih 80 soal bergaya TKA per mata pelajaran.">
+  <title>Ruang Belajar XI</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="q-pancasila.js"></script>
+  <script defer src="q-bahasa.js"></script>
+  <script defer src="q-pabp.js"></script>
+  <script defer src="q-extra.js"></script>
+  <script defer src="kisi.js"></script>
+  <script defer src="materi.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke isi</a>
+  <header class="site-header">
+    <a class="wordmark" href="#" data-view="home" aria-label="Ruang Belajar XI, beranda">
+      <span class="wordmark-stamp">XI</span>
+      <span>Ruang Belajar <strong>XI</strong></span>
+    </a>
+    <nav class="primary-nav" aria-label="Menu utama">
+      <button class="nav-link is-active" type="button" data-view="home">Beranda</button>
+      <button class="nav-link" type="button" data-view="quiz">Latihan soal</button>
+      <button class="nav-link" type="button" data-view="kisi">Kisi-kisi</button>
+      <button class="nav-link" type="button" data-view="materi">Materi</button>
+    </nav>
+    <div class="header-progress"><span class="progress-dot"></span><span id="header-progress-text">Progres tersimpan di perangkat ini</span></div>
+  </header>
+
+  <main id="main">
+    <section class="screen is-active" data-screen="home" aria-labelledby="home-title">
+      <div class="home-intro">
+        <div class="intro-copy">
+          <h1 id="home-title">Belajar terarah.<br><em>Latihan sampai paham.</em></h1>
+          <div class="button-row">
+            <button class="button button-primary" type="button" data-action="choose-subject">Pilih mapel</button>
+            <button class="button button-quiet" type="button" data-view="kisi">Buka kisi-kisi</button>
+          </div>
+        </div>
+        <aside class="practice-sheet" aria-label="Isi paket belajar">
+          <div class="sheet-rule"><span>Paket belajar</span><span>2026 / 27</span></div>
+          <h2>80 soal / mapel</h2>
+          <div class="sheet-subject"><span>Pendidikan Pancasila</span><b>80</b></div>
+          <div class="sheet-subject"><span>Bahasa Indonesia</span><b>80</b></div>
+          <div class="sheet-subject"><span>PABP</span><b>80</b></div>
+        </aside>
+      </div>
+
+      <section class="subjects-section" aria-labelledby="subjects-title">
+        <div class="section-heading">
+          <div><h2 id="subjects-title">Pilih mata pelajaran</h2></div>
+          <button class="text-button" type="button" data-view="materi">Lihat ringkasan materi</button>
+        </div>
+        <div class="subject-list" id="home-subject-list"></div>
+      </section>
+
+      <section class="book-feature" aria-labelledby="book-title">
+        <div class="book-mark" aria-hidden="true"><span>BAHASA<br>INDONESIA</span><b>XI</b></div>
+        <div class="book-copy">
+          <h2 id="book-title">Baca buku resmi Bahasa Indonesia kelas XI</h2>
+          <p>Versi revisi tersedia melalui katalog Sistem Informasi Perbukuan Indonesia.</p>
+          <a class="inline-link" href="https://buku.kemendikdasmen.go.id/katalog/cerdas-cergas-berbahasa-dan-bersastra-indonesia-untuk-sma-ma-smk-mak-kelas-xi-edisi-revisi" target="_blank" rel="noopener noreferrer">Buka katalog buku</a>
+        </div>
+      </section>
+    </section>
+
+    <section class="screen" data-screen="quiz" aria-labelledby="quiz-title" hidden>
+      <div class="view-heading">
+        <div><h1 id="quiz-title">Latihan soal</h1><p>Pahami stimulusnya, lalu pilih jawaban yang paling kuat.</p></div>
+        <button class="text-button" type="button" data-view="home">Kembali ke beranda</button>
+      </div>
+      <div class="quiz-toolbar">
+        <label class="select-label">Mata pelajaran
+          <select id="quiz-subject">
+            <option value="pancasila">Pendidikan Pancasila</option><option value="bahasa">Bahasa Indonesia</option><option value="pabp">PABP</option>
+          </select>
+        </label>
+        <label class="select-label">Cara mengerjakan
+          <select id="quiz-mode"><option value="practice">Mode latihan, ada pembahasan</option><option value="exam">Mode simulasi, hasil di akhir</option></select>
+        </label>
+        <div class="quiz-total"><strong id="quiz-total-text">80 soal</strong><span id="quiz-answered-text">0 dijawab</span></div>
+      </div>
+      <div class="quiz-layout">
+        <article class="question-sheet" aria-live="polite">
+          <div class="question-meta"><span id="question-count">Soal 1</span><span id="question-subject" class="subject-chip">Pendidikan Pancasila</span><span id="question-level" class="level-label">Analisis</span></div>
+          <div id="question-content"></div>
+          <div id="answer-options" class="answer-options"></div>
+          <div id="answer-feedback" class="answer-feedback" aria-live="polite" hidden></div>
+          <div class="question-controls">
+            <button class="button button-quiet" id="mark-question" type="button">Tandai untuk ditinjau</button>
+            <span class="control-spacer"></span>
+            <button class="button button-quiet" id="previous-question" type="button">Sebelumnya</button>
+            <button class="button button-primary" id="submit-answer" type="button">Periksa jawaban</button>
+            <button class="button button-quiet" id="next-question" type="button">Selanjutnya</button>
+          </div>
+        </article>
+        <aside class="question-map" aria-labelledby="question-map-title">
+          <div class="map-heading"><h2 id="question-map-title">Nomor soal</h2><span id="question-map-count"></span></div>
+          <div class="map-legend"><span><i class="legend-dot answered"></i>Dijawab</span><span><i class="legend-dot flagged"></i>Ditinjau</span></div>
+          <div id="question-map" class="question-map-grid"></div>
+          <button class="button button-outline finish-button" id="finish-quiz" type="button">Lihat hasil</button>
+          <button class="text-button restart-button" id="restart-quiz" type="button">Mulai ulang bagian ini</button>
+        </aside>
+      </div>
+      <section class="result-panel" id="quiz-results" aria-live="polite" hidden></section>
+    </section>
+
+    <section class="screen" data-screen="kisi" aria-labelledby="kisi-title" hidden>
+      <div class="view-heading">
+        <div><h1 id="kisi-title">Kisi-kisi ASAS</h1><p>Jelajahi indikator per mata pelajaran dan tandai yang sudah kamu kuasai.</p></div>
+        <button class="button button-primary" type="button" data-action="choose-subject">Pilih mapel untuk latihan</button>
+      </div>
+      <div class="kisi-tools">
+        <div class="subject-tabs" role="tablist" aria-label="Pilih kisi-kisi">
+          <button type="button" class="subject-tab is-active" data-kisi-subject="pancasila" role="tab" aria-selected="true">Pendidikan Pancasila</button>
+          <button type="button" class="subject-tab" data-kisi-subject="bahasa" role="tab" aria-selected="false">Bahasa Indonesia</button>
+          <button type="button" class="subject-tab" data-kisi-subject="pabp" role="tab" aria-selected="false">PABP</button>
+        </div>
+        <label class="search-label"><span class="sr-only">Cari indikator</span><input id="kisi-search" type="search" placeholder="Cari topik atau indikator"></label>
+      </div>
+      <div id="kisi-notice" class="notice" hidden></div>
+      <div class="kisi-progress"><span id="kisi-progress-text">0 indikator ditandai</span><div class="progress-track"><span id="kisi-progress-fill"></span></div></div>
+      <div id="kisi-content" class="kisi-content"></div>
+    </section>
+
+    <section class="screen" data-screen="materi" aria-labelledby="materi-title" hidden>
+      <div class="view-heading">
+        <div><h1 id="materi-title">Materi ringkas</h1><p>Gunakan ringkasan ini untuk mengulang sebelum mengerjakan soal.</p></div>
+        <button class="button button-primary" type="button" data-action="choose-subject">Pilih mapel untuk latihan</button>
+      </div>
+      <div class="materials-layout">
+        <nav class="materials-nav" aria-label="Pilih materi" id="materials-nav"></nav>
+        <article class="material-reading" id="material-reading" aria-live="polite"></article>
+      </div>
+      <section class="source-list" aria-labelledby="sources-title">
+        <h2 id="sources-title">Sumber belajar</h2>
+        <div id="official-sources"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>Ruang Belajar XI</span><span>by : Aliyyandra</span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
