@@ -259,3 +259,14 @@ select:focus, input[type="search"]:focus { caret-color: var(--accent); }
   .source-row { grid-template-columns: 1fr; gap: .2rem; }
   .site-footer { flex-direction: column; gap: .25rem; }
 }
+
+
+/* Keep the quiz layout inside narrow phone screens. */
+@media (max-width: 680px) {
+  .quiz-layout { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .quiz-layout > * { min-width: 0; max-width: 100%; }
+  .question-sheet, .question-map { min-width: 0; }
+  .question-map-grid { min-width: 0; grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .map-number { min-width: 0; }
+  .option-button { min-width: 0; overflow-wrap: anywhere; }
+}
