@@ -50,7 +50,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 main { width: min(1160px, calc(100% - 2.5rem)); min-height: calc(100vh - 138px); margin: 0 auto; padding: clamp(2rem, 5vw, 4rem) 0 4rem; }
 .screen.is-active { animation: page-enter .38s cubic-bezier(.16,1,.3,1) both; }
-@keyframes page-enter { from { opacity: .45; transform: translateY(7px); clip-path: inset(3% 0 0); } to { opacity: 1; transform: translateY(0); clip-path: inset(0); } }
+@keyframes page-enter { from { opacity: .45; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
 h1, h2, h3, p { margin-top: 0; }
