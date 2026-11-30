@@ -46,7 +46,7 @@
   }
 
   function splitHeadingWords(heading) {
-    const text = heading.textContent.replace(/\s+/g, " ").trim();
+    const text = (heading.innerText || heading.textContent).replace(/\s+/g, " ").trim();
     heading.setAttribute("aria-label", text);
     const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
     const textNodes = [];
