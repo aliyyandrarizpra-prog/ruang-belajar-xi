@@ -1,10 +1,10 @@
 (() => {
-  const sourceQuestions = [...window.Q_PANCASILA, ...window.Q_EXTRA_PANCASILA, ...window.Q_BAHASA, ...window.Q_EXTRA_BAHASA, ...window.Q_PABP, ...window.Q_EXTRA_PABP];
+  const sourceQuestions = [...window.Q_PANCASILA, ...window.Q_EXTRA_PANCASILA, ...window.Q_BAHASA, ...window.Q_EXTRA_BAHASA, ...window.Q_PABP, ...window.Q_EXTRA_PABP, ...window.Q_PJOK, ...window.Q_ENGLISH];
   const answerOrderVersion = "balanced-a-e-v1";
   const optionIndexMaps = new Map();
   function balanceAnswerPositions(questionList) {
-    const counts = { pancasila: [0,0,0,0,0], bahasa: [0,0,0,0,0], pabp: [0,0,0,0,0] };
-    const seen = { pancasila: 0, bahasa: 0, pabp: 0 };
+    const counts = { pancasila: [0,0,0,0,0], bahasa: [0,0,0,0,0], pabp: [0,0,0,0,0], pjok: [0,0,0,0,0], english: [0,0,0,0,0] };
+    const seen = { pancasila: 0, bahasa: 0, pabp: 0, pjok: 0, english: 0 };
     return questionList.map(question => {
       const subjectCounts = counts[question.subject];
       const tieStart = seen[question.subject] % 5;
@@ -34,8 +34,8 @@
     });
   }
   const questions = balanceAnswerPositions(sourceQuestions);
-  const subjectNames = { pancasila: "Pendidikan Pancasila", bahasa: "Bahasa Indonesia", pabp: "PABP" };
-  const subjectCounts = { pancasila: 80, bahasa: 80, pabp: 80 };
+  const subjectNames = { pancasila: "Pendidikan Pancasila", bahasa: "Bahasa Indonesia", pabp: "PABP", pjok: "PJOK", english: "Bahasa Inggris" };
+  const subjectCounts = { pancasila: 80, bahasa: 80, pabp: 80, pjok: 80, english: 80 };
   const storeKey = "ruang-belajar-xi-v1";
   const emptyState = { answers: {}, kisiDone: {}, answerOrderVersion };
   let state = loadState();
@@ -300,6 +300,10 @@
   }
 
   function kisiEntries() {
+    if (activeKisi === "english" || activeKisi === "pjok") {
+      let number = 0;
+      return window.KISI[activeKisi].flatMap(group => group.items.map(title => ({ id: activeKisi + "-" + (++number), number, group: group.group, title, detail: "Indikator latihan " + subjectNames[activeKisi] + " kelas XI." })));
+    }
     if (activeKisi === "pancasila") {
       return window.KISI.pancasila.map(([number, group, title]) => ({ id: `pancasila-${number}`, number, group, title, detail: "Indikator pada kisi-kisi Pendidikan Pancasila kelas XI." }));
     }
@@ -326,6 +330,21 @@
         "Bab 1": "Berpikir kritis dan mencintai IPTEK",
         "Bab 2": "Janji, syukur, lisan, dan menjaga kehormatan",
         "Bab 3": "Menjauhi perkelahian, khamr, dan narkoba"
+      },
+      pjok: {
+        "Bola basket": "Bola basket",
+        "Sepak bola": "Sepak bola",
+        "Senam lantai lanjutan": "Senam lantai lanjutan",
+        "Senam irama lanjutan": "Senam irama lanjutan",
+        "Atletik panca lomba": "Atletik panca lomba"
+      },
+      english: {
+        "Biographical Recount Text": "Biographical Recount Text",
+        "Opinion Text": "Opinion Text",
+        "Passive Voice": "Passive Voice",
+        "TOEIC-style Incomplete Sentences": "Incomplete Sentences",
+        "Personal Recount and Past Tenses": "Past Tenses and Personal Recount",
+        "Pronouns": "Pronouns"
       }
     };
     const isTemporalConjunction = activeKisi === "bahasa" && entry.title.toLocaleLowerCase("id").includes("konjungsi temporal");

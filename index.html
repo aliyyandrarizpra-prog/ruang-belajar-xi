@@ -11,6 +11,8 @@
   <script defer src="q-bahasa.js"></script>
   <script defer src="q-pabp.js"></script>
   <script defer src="q-extra.js"></script>
+  <script defer src="q-pjok.js"></script>
+  <script defer src="q-english.js"></script>
   <script defer src="kisi.js"></script>
   <script defer src="materi.js"></script>
   <script defer src="app.js"></script>
@@ -47,6 +49,8 @@
           <div class="sheet-subject"><span>Pendidikan Pancasila</span><b>80</b></div>
           <div class="sheet-subject"><span>Bahasa Indonesia</span><b>80</b></div>
           <div class="sheet-subject"><span>PABP</span><b>80</b></div>
+          <div class="sheet-subject"><span>PJOK</span><b>80</b></div>
+          <div class="sheet-subject"><span>Bahasa Inggris</span><b>80</b></div>
         </aside>
       </div>
 
@@ -76,7 +80,7 @@
       <div class="quiz-toolbar">
         <label class="select-label">Mata pelajaran
           <select id="quiz-subject">
-            <option value="pancasila">Pendidikan Pancasila</option><option value="bahasa">Bahasa Indonesia</option><option value="pabp">PABP</option>
+            <option value="pancasila">Pendidikan Pancasila</option><option value="bahasa">Bahasa Indonesia</option><option value="pabp">PABP</option><option value="pjok">PJOK</option><option value="english">Bahasa Inggris</option>
           </select>
         </label>
         <label class="select-label">Cara mengerjakan
@@ -119,6 +123,8 @@
           <button type="button" class="subject-tab is-active" data-kisi-subject="pancasila" role="tab" aria-selected="true">Pendidikan Pancasila</button>
           <button type="button" class="subject-tab" data-kisi-subject="bahasa" role="tab" aria-selected="false">Bahasa Indonesia</button>
           <button type="button" class="subject-tab" data-kisi-subject="pabp" role="tab" aria-selected="false">PABP</button>
+          <button type="button" class="subject-tab" data-kisi-subject="pjok" role="tab" aria-selected="false">PJOK</button>
+          <button type="button" class="subject-tab" data-kisi-subject="english" role="tab" aria-selected="false">Bahasa Inggris</button>
         </div>
         <label class="search-label"><span class="sr-only">Cari indikator</span><input id="kisi-search" type="search" placeholder="Cari topik atau indikator"></label>
       </div>
