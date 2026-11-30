@@ -1,6 +1,20 @@
 (() => {
   const rawQuestions = [...window.Q_PANCASILA, ...window.Q_EXTRA_PANCASILA, ...window.Q_BAHASA, ...window.Q_EXTRA_BAHASA, ...window.Q_PABP, ...window.Q_EXTRA_PABP, ...window.Q_PJOK, ...window.Q_ENGLISH];
   const subjectNames = { pancasila: "Pendidikan Pancasila", bahasa: "Bahasa Indonesia", pabp: "PABP", pjok: "PJOK", english: "Bahasa Inggris" };
+  function queueMotionRefresh(view = activeView) {
+    requestAnimationFrame(() => window.studyMotion?.refresh(view));
+  }
+
+  function scrollToTarget(target, { block = "start", offset = -20, duration = 0.75 } = {}) {
+    if (window.lenis) {
+      window.lenis.scrollTo(target, { offset, duration });
+      return;
+    }
+    const behavior = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    if (typeof target === "number") window.scrollTo({ top: target, behavior });
+    else target?.scrollIntoView({ behavior, block });
+  }
+
   function materialTitleForTopic(subject, topic, group = "") {
     const text = `${group} ${topic}`.toLocaleLowerCase("id");
     if (subject === "pancasila") {
@@ -163,12 +177,13 @@
     if (view === "quiz") renderQuiz();
     if (view === "kisi") renderKisi();
     if (view === "materi") renderMaterials();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTarget(0);
+    queueMotionRefresh(view);
   }
 
   function openSubjectList() {
     showView("home");
-    requestAnimationFrame(() => document.getElementById("subjects-title").scrollIntoView({ behavior: "smooth", block: "start" }));
+    requestAnimationFrame(() => scrollToTarget(document.getElementById("subjects-title")));
   }
 
   function startQuiz(subject = "pancasila", mode = "practice", resume = false) {
@@ -206,6 +221,7 @@
       </div>`;
     }).join("");
     document.getElementById("header-progress-text").textContent = `Progres: ${answered} dijawab`;
+    queueMotionRefresh("home");
   }
 
   function renderQuiz() {
@@ -321,7 +337,7 @@
   function changeQuestion(delta) {
     currentIndex = Math.max(0, Math.min(sessionQuestions.length - 1, currentIndex + delta));
     renderQuiz();
-    document.getElementById("question-count").scrollIntoView({ block: "nearest" });
+    scrollToTarget(document.getElementById("question-count"), { offset: -20, duration: 0.35 });
   }
 
   function showResults() {
@@ -336,7 +352,8 @@
     panel.innerHTML = `<div class="result-header"><div><h2>Hasil latihan</h2><p>${escapeHTML(subjectNames[quizSubject])} · ${quizMode === "exam" ? "Mode simulasi" : "Mode latihan"}</p></div><strong class="result-score">${percent}%</strong></div>
       <div class="result-breakdown"><span><strong>${correctQuestions.length}</strong> benar</span><span><strong>${answeredQuestions.length - correctQuestions.length}</strong> perlu ditinjau</span><span><strong>${total - answeredQuestions.length}</strong> belum dijawab</span></div>
       <div class="result-review"><h3>Soal untuk ditinjau</h3>${missed.length ? missed.map(question => `<div class="review-row"><h3>${escapeHTML(question.topic)} · ${escapeHTML(question.prompt)}</h3><p><strong>Kunci:</strong> ${answerLabels(question.answer)}.</p><p>${escapeHTML(question.explanation)}</p><button class="text-button" type="button" data-review-id="${question.id}">Buka soal</button></div>`).join("") : "<p>Semua jawaban tepat. Kerja bagus.</p>"}</div>`;
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    queueMotionRefresh("quiz");
+    scrollToTarget(panel);
   }
 
   function restartQuiz() {
@@ -395,6 +412,7 @@
     const filtered = entries.filter(entry => `${entry.title} ${entry.detail} ${entry.group}`.toLocaleLowerCase("id").includes(search));
     if (!filtered.length) {
       document.getElementById("kisi-content").innerHTML = "<p class=empty-state>Tidak ada indikator yang cocok. Coba kata kunci lain.</p>";
+      queueMotionRefresh("kisi");
       return;
     }
     const groups = new Map();
@@ -406,6 +424,7 @@
       const materialIndex = materialIndexForKisiEntry(entry);
       return `<div class="kisi-row"><span class="kisi-number">${entry.number}</span><button class="kisi-copy kisi-open" type="button" data-kisi-open="${materialIndex}" ${materialIndex < 0 ? "disabled" : ""}><strong>${escapeHTML(entry.title)}</strong><p>${escapeHTML(entry.detail)}</p><span class="kisi-open-label">Buka materi</span></button><label class="kisi-check-wrap"><input class="kisi-check" type="checkbox" data-kisi-check="${entry.id}" aria-label="Tandai ${escapeHTML(entry.title)} sudah dipahami" ${state.kisiDone[entry.id] ? "checked" : ""}></label></div>`;
     }).join("")}</section>`).join("");
+    queueMotionRefresh("kisi");
   }
 
   function renderMaterials() {
@@ -413,6 +432,7 @@
     const item = window.MATERI[activeMaterial];
     document.getElementById("material-reading").innerHTML = `<h2>${escapeHTML(item.title)}</h2><p>${escapeHTML(item.summary)}</p><ul>${item.points.map(point => `<li>${escapeHTML(point)}</li>`).join("")}</ul><aside class="material-memory"><strong>Hafalan cepat</strong><p>${escapeHTML(item.memory)}</p></aside><aside class="material-example"><strong>Contoh sederhana</strong><p>${escapeHTML(item.example)}</p></aside><p class="source-note"><strong>Bahan:</strong> ${escapeHTML(item.source)}</p><button type="button" class="button button-primary" data-start-subject="${item.subject}">Latihan ${escapeHTML(subjectNames[item.subject])}</button>`;
     document.getElementById("official-sources").innerHTML = window.SOURCES.map(source => `<div class="source-row"><a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(source.label)}</a><span>${escapeHTML(source.note)}</span></div>`).join("");
+    queueMotionRefresh("materi");
   }
 
   document.addEventListener("click", event => {
@@ -443,7 +463,7 @@
     const reviewButton = event.target.closest("[data-review-id]");
     if (reviewButton) {
       const index = sessionQuestions.findIndex(question => question.id === reviewButton.dataset.reviewId);
-      if (index >= 0) { currentIndex = index; quizFinished = false; renderQuiz(); document.getElementById("question-count").scrollIntoView({ behavior: "smooth", block: "center" }); }
+      if (index >= 0) { currentIndex = index; quizFinished = false; renderQuiz(); scrollToTarget(document.getElementById("question-count"), { offset: -80, duration: 0.45 }); }
     }
   });
 
