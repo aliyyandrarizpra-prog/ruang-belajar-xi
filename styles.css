@@ -77,7 +77,7 @@ p { max-width: 72ch; }
 .home-intro { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .75fr); align-items: center; gap: clamp(2rem, 7vw, 6rem); padding-bottom: clamp(2.5rem, 5vw, 4rem); }
 .intro-copy { padding: .5rem 0; }
 .practice-sheet { position: relative; padding: 1.55rem 1.65rem 1.3rem; border: 1px solid var(--rule-dark); background: var(--paper); box-shadow: var(--shadow); transform: rotate(1deg); }
-.practice-sheet::before { content: ""; position: absolute; top: -7px; left: 16%; width: 74px; height: 15px; background: #e2bf72; opacity: .82; transform: rotate(-5deg); }
+.practice-sheet::before { content: ""; position: absolute; z-index: 1; top: -10px; left: 16%; width: 74px; height: 15px; background: #e2bf72; opacity: .82; transform: rotate(-5deg); pointer-events: none; }
 .sheet-rule { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: .7rem; border-bottom: 1px solid var(--rule); color: var(--ink-soft); font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
 .practice-sheet h2 { margin: 1rem 0 .1rem; color: var(--accent-dark); font-size: 2.7rem; }
 .practice-sheet > p { margin-bottom: 1rem; color: var(--ink-soft); font-size: .9rem; }
