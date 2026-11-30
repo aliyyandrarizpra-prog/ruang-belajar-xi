@@ -1,5 +1,60 @@
 (() => {
-  const sourceQuestions = [...window.Q_PANCASILA, ...window.Q_EXTRA_PANCASILA, ...window.Q_BAHASA, ...window.Q_EXTRA_BAHASA, ...window.Q_PABP, ...window.Q_EXTRA_PABP, ...window.Q_PJOK, ...window.Q_ENGLISH];
+  const rawQuestions = [...window.Q_PANCASILA, ...window.Q_EXTRA_PANCASILA, ...window.Q_BAHASA, ...window.Q_EXTRA_BAHASA, ...window.Q_PABP, ...window.Q_EXTRA_PABP, ...window.Q_PJOK, ...window.Q_ENGLISH];
+  const subjectNames = { pancasila: "Pendidikan Pancasila", bahasa: "Bahasa Indonesia", pabp: "PABP", pjok: "PJOK", english: "Bahasa Inggris" };
+  function materialTitleForTopic(subject, topic, group = "") {
+    const text = `${group} ${topic}`.toLocaleLowerCase("id");
+    if (subject === "pancasila") {
+      if (group === "Hierarki peraturan" || /hierarki|lex superior|peraturan|pencabutan|pengujian|kekuatan mengikat/.test(text)) return "Hierarki dan pengujian peraturan";
+      if (group === "Hak dan kewajiban" || /\bhak\b|kewajiban|demokrasi di era digital|tantangan hak|keseimbangan hak/.test(text)) return "Hak, kewajiban, dan demokrasi digital";
+      if (group === "Sejarah konstitusi" || /periodisasi|konstituante|dekrit|konstitusi ris|\bris\b|\buuds\b|amandemen|reformasi|perumusan uud|pengesahan uud|ppki|bpupki|negara bagian|hasil sidang/.test(text)) return "Sejarah konstitusi Indonesia";
+      return "Konstitusi dan UUD 1945";
+    }
+    if (subject === "bahasa") {
+      if (/temporal/.test(text)) return "Konjungsi temporal";
+      if (/resensi|rekomendasi|evaluasi objektif|konjungsi penerang|konjungsi sebab|konjungsi pertentangan|kata kerja mental/.test(text) || group === "Teks Resensi") {
+        if (/konjungsi|kata kerja mental|bahasa dan penilaian|evaluasi objektif|menyunting rekomendasi|saran dan rekomendasi/.test(text)) return "Bahasa dan penilaian dalam resensi";
+        return "Teks resensi";
+      }
+      return "Teks prosedur";
+    }
+    if (subject === "pabp") {
+      if (/perkelahian|asy-syura|konflik|labelling/.test(text)) return "Mencegah perkelahian dan memperbaiki konflik";
+      if (/khamr|maisir|narkoba|zat adiktif|zat berbahaya|penyalahgunaan zat|pencegahan|qiyas|al-ma'idah|bab 3|intoxicants|harmful substances/.test(text)) return "Menjauhi khamr, maisir, dan narkoba";
+      if (/janji|syukur|nikmat|ibrahim|al-isra/.test(text)) return "Memenuhi janji dan mensyukuri nikmat";
+      if (/lisan|tabayun|prasangka|tajassus|ghibah|buhtan|aib|al-hujurat|al-ahzab|speaking politely|menjaga kehormatan/.test(text)) return "Memelihara lisan, tabayun, dan menjaga aib";
+      return "Berpikir kritis dan mencintai IPTEK";
+    }
+    if (subject === "pjok") {
+      if (/basket/.test(text)) return "Bola basket";
+      if (/sepak bola|offside|penjaga gawang|lemparan ke dalam|tekel/.test(text)) return "Sepak bola";
+      if (/senam lantai|guling|handstand|meroda|round-off|kayang|matras|spotter/.test(text)) return "Senam lantai lanjutan";
+      if (/senam irama|irama|pita|simpai|gada|tempo musik|formasi kelompok/.test(text)) return "Senam irama lanjutan";
+      return "Atletik panca lomba";
+    }
+    if (subject === "english") {
+      if (/biographical/.test(text)) return "Biographical Recount Text";
+      if (/opinion/.test(text)) return "Opinion Text";
+      if (/passive/.test(text)) return "Passive Voice";
+      if (/pronoun/.test(text)) return "Pronouns";
+      if (/personal recount|past tense/.test(text)) return "Past Tenses and Personal Recount";
+      return "Incomplete Sentences";
+    }
+    return "";
+  }
+  function indicatorForQuestion(question) {
+    const level = String(question.level || "").toLocaleLowerCase("id");
+    let action = "menentukan jawaban yang sesuai";
+    if (level.includes("pemahaman") || level.includes("understanding") || /^c1\b/.test(level) || /^c2\b/.test(level)) action = "mengidentifikasi arti, ciri, atau informasi penting tentang";
+    else if (level.includes("penerapan") || level.includes("application") || /^c3\b/.test(level)) action = "menerapkan konsep";
+    else if (level.includes("analisis") || level.includes("analysis") || /^c4\b/.test(level)) action = "menghubungkan petunjuk dengan konsep";
+    else if (level.includes("evaluasi") || level.includes("evaluation") || /^c5\b/.test(level)) action = "menilai pilihan berdasarkan alasan tentang";
+    return `Disajikan sebuah konteks, peserta didik dapat ${action} ${String(question.topic || "materi").toLocaleLowerCase("id")} untuk memilih jawaban yang tepat.`;
+  }
+  const sourceQuestions = rawQuestions.map(question => {
+    const materialTitle = materialTitleForTopic(question.subject, question.topic, question.topic);
+    const material = window.MATERI.find(item => item.subject === question.subject && item.title === materialTitle);
+    return { ...question, materialTitle, subtopic: question.topic, indicatorText: indicatorForQuestion(question), memoryTip: material?.memory || "Pahami kata kunci pada materi, lalu cocokkan dengan informasi dalam konteks." };
+  });
   const answerOrderVersion = "balanced-a-e-v1";
   const optionIndexMaps = new Map();
   function balanceAnswerPositions(questionList) {
@@ -34,7 +89,6 @@
     });
   }
   const questions = balanceAnswerPositions(sourceQuestions);
-  const subjectNames = { pancasila: "Pendidikan Pancasila", bahasa: "Bahasa Indonesia", pabp: "PABP", pjok: "PJOK", english: "Bahasa Inggris" };
   const subjectCounts = { pancasila: 80, bahasa: 80, pabp: 80, pjok: 80, english: 80 };
   const storeKey = "ruang-belajar-xi-v1";
   const emptyState = { answers: {}, kisiDone: {}, answerOrderVersion };
@@ -184,8 +238,18 @@
     document.getElementById("question-subject").textContent = subjectNames[question.subject];
     document.getElementById("question-level").textContent = question.level;
     document.getElementById("question-content").innerHTML = `
-      <div class="question-topic">${escapeHTML(question.topic)}</div>
-      <p class="stimulus">${escapeHTML(question.stimulus)}</p>
+      <section class="question-learning" aria-label="Panduan belajar soal">
+        <div class="question-study-grid">
+          <div class="question-study-field"><span>Materi</span><strong>${escapeHTML(question.materialTitle)}</strong></div>
+          <div class="question-study-field"><span>Submateri</span><strong>${escapeHTML(question.subtopic)}</strong></div>
+        </div>
+        <div class="question-indicator"><span>Indikator soal</span><p>${escapeHTML(question.indicatorText)}</p></div>
+        ${quizMode === "practice" ? `<p class="question-memory"><strong>Hafalan cepat:</strong> ${escapeHTML(question.memoryTip)}</p>` : ""}
+      </section>
+      <section class="question-context" aria-label="Stimulus atau konteks">
+        <p class="question-context-label">Stimulus / konteks</p>
+        <p class="stimulus">${escapeHTML(question.stimulus)}</p>
+      </section>
       <h2 class="question-prompt">${escapeHTML(question.prompt)}</h2>
       ${question.answer.length > 1 ? `<p class="answer-instruction">Soal ini membutuhkan lebih dari satu jawaban. Pilih ${question.answer.length} opsi yang benar.</p>` : ""}`;
     const feedback = document.getElementById("answer-feedback");
@@ -193,7 +257,7 @@
       const correct = isCorrect(question, answer.selected);
       feedback.hidden = false;
       feedback.className = `answer-feedback ${correct ? "is-correct" : "is-wrong"}`;
-      feedback.innerHTML = `<strong>${correct ? "Jawabanmu tepat." : `Belum tepat. Kunci: ${answerLabels(question.answer)}.`}</strong><span>${escapeHTML(question.explanation)}</span>`;
+      feedback.innerHTML = `<strong>${correct ? "Jawabanmu tepat." : `Belum tepat. Kunci: ${answerLabels(question.answer)}.`}</strong><span><b>Pembahasan sederhana:</b> ${escapeHTML(question.explanation)}</span>`;
     } else {
       feedback.hidden = true;
       feedback.innerHTML = "";
@@ -315,40 +379,7 @@
   }
 
   function materialIndexForKisiEntry(entry) {
-    const titlesBySubject = {
-      pancasila: {
-        "Konstitusi": "Konstitusi dan UUD 1945",
-        "Sejarah konstitusi": "Periodisasi konstitusi Indonesia",
-        "Hierarki peraturan": "Hierarki peraturan dan pengujian",
-        "Hak dan kewajiban": "Hak, kewajiban, dan demokrasi digital"
-      },
-      bahasa: {
-        "Teks Prosedur": "Teks prosedur",
-        "Teks Resensi": "Teks resensi"
-      },
-      pabp: {
-        "Bab 1": "Berpikir kritis dan mencintai IPTEK",
-        "Bab 2": "Janji, syukur, lisan, dan menjaga kehormatan",
-        "Bab 3": "Menjauhi perkelahian, khamr, dan narkoba"
-      },
-      pjok: {
-        "Bola basket": "Bola basket",
-        "Sepak bola": "Sepak bola",
-        "Senam lantai lanjutan": "Senam lantai lanjutan",
-        "Senam irama lanjutan": "Senam irama lanjutan",
-        "Atletik panca lomba": "Atletik panca lomba"
-      },
-      english: {
-        "Biographical Recount Text": "Biographical Recount Text",
-        "Opinion Text": "Opinion Text",
-        "Passive Voice": "Passive Voice",
-        "TOEIC-style Incomplete Sentences": "Incomplete Sentences",
-        "Personal Recount and Past Tenses": "Past Tenses and Personal Recount",
-        "Pronouns": "Pronouns"
-      }
-    };
-    const isTemporalConjunction = activeKisi === "bahasa" && entry.title.toLocaleLowerCase("id").includes("konjungsi temporal");
-    const title = isTemporalConjunction ? "Konjungsi temporal" : titlesBySubject[activeKisi]?.[entry.group];
+    const title = materialTitleForTopic(activeKisi, entry.title, entry.group);
     return window.MATERI.findIndex(item => item.subject === activeKisi && item.title === title);
   }
 
@@ -380,7 +411,7 @@
   function renderMaterials() {
     document.getElementById("materials-nav").innerHTML = window.MATERI.map((item, index) => `<button type="button" class="material-nav-button ${index === activeMaterial ? "is-active" : ""}" data-material="${index}">${escapeHTML(item.title)}<small>${escapeHTML(subjectNames[item.subject])}</small></button>`).join("");
     const item = window.MATERI[activeMaterial];
-    document.getElementById("material-reading").innerHTML = `<h2>${escapeHTML(item.title)}</h2><p>${escapeHTML(item.summary)}</p><ul>${item.points.map(point => `<li>${escapeHTML(point)}</li>`).join("")}</ul><p class="source-note"><strong>Bahan:</strong> ${escapeHTML(item.source)}</p><button type="button" class="button button-primary" data-start-subject="${item.subject}">Latihan ${escapeHTML(subjectNames[item.subject])}</button>`;
+    document.getElementById("material-reading").innerHTML = `<h2>${escapeHTML(item.title)}</h2><p>${escapeHTML(item.summary)}</p><ul>${item.points.map(point => `<li>${escapeHTML(point)}</li>`).join("")}</ul><aside class="material-memory"><strong>Hafalan cepat</strong><p>${escapeHTML(item.memory)}</p></aside><aside class="material-example"><strong>Contoh sederhana</strong><p>${escapeHTML(item.example)}</p></aside><p class="source-note"><strong>Bahan:</strong> ${escapeHTML(item.source)}</p><button type="button" class="button button-primary" data-start-subject="${item.subject}">Latihan ${escapeHTML(subjectNames[item.subject])}</button>`;
     document.getElementById("official-sources").innerHTML = window.SOURCES.map(source => `<div class="source-row"><a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(source.label)}</a><span>${escapeHTML(source.note)}</span></div>`).join("");
   }
 
