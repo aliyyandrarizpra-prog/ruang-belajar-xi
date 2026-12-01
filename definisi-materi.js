@@ -35,5 +35,21 @@ window.DEFINISI_MATERI = {
   "kik|Ideasi & Pemilihan Gagasan": "Ideasi adalah proses menghasilkan berbagai kemungkinan solusi, lalu memilih gagasan yang bermanfaat dan dapat diuji.",
   "kik|Prototipe, Pengujian & Iterasi": "Prototipe adalah wujud awal yang dapat dicoba; iterasi adalah pengulangan perbaikan berdasarkan hasil pengujian.",
   "kik|Produk Inovatif, Peluang & Nilai Pelanggan": "Produk inovatif memberi manfaat nyata; peluang muncul saat kebutuhan pengguna yang belum terpenuhi dapat dijawab dengan solusi yang layak.",
-  "kik|Spesifikasi, Keberlanjutan, Biaya & Peluncuran": "Spesifikasi menjelaskan kriteria produk yang dapat diuji; biaya dan rencana peluncuran membantu menilai kesiapan usaha."
+  "kik|Spesifikasi, Keberlanjutan, Biaya & Peluncuran": "Spesifikasi menjelaskan kriteria produk yang dapat diuji; biaya dan rencana peluncuran membantu menilai kesiapan usaha.",
+  "mkk|Prinsip Dasar Desain & Komunikasi": "Prinsip desain mengatur elemen visual agar pesan mudah dilihat, dibaca, dan dipahami.",
+  "mkk|Tipografi & Produksi Cetak": "Tipografi mengatur huruf agar mudah dibedakan dan dibaca; produksi cetak menyiapkan warna serta berkas agar hasil cetak tajam dan rapi.",
+  "mkk|Identitas Visual & Branding": "Brand adalah kesan merek di benak orang; identitas visual adalah unsur rupa yang membantu orang mengenali merek itu.",
+  "mkk|Perancangan UI (User Interface)": "UI adalah bagian aplikasi atau situs yang langsung dilihat dan digunakan, seperti tombol, kartu, teks, serta kolom isian.",
+  "mkk|Perancangan UX (User Experience)": "UX adalah pengalaman seseorang saat mencoba menyelesaikan tujuan dengan produk; desainnya dimulai dari memahami pengguna.",
+  "mkk|Produksi & Pasca-Produksi Videografi": "Videografi merencanakan dan merekam gambar serta suara; pasca-produksi menyunting dan merapikannya menjadi video utuh.",
+  "mkk|Motion Graphic": "Motion graphic adalah teks, ilustrasi, dan bentuk grafis yang diberi gerak untuk menyampaikan pesan.",
+  "mkk|Manajemen Produksi Desain": "Manajemen produksi desain mengatur kebutuhan proyek, alur kerja, berkas, pemeriksaan mutu, dan penyampaian hasil kepada klien.",
+  "pplg|Perancangan Basis Data: ERD & EERD": "ERD/EERD adalah gambar rancangan yang menunjukkan data apa saja yang disimpan, hubungan antardata, dan aturan khususnya.",
+  "pplg|Struktur Basis Data, Kunci & Tipe Data": "Skema tabel menjelaskan kolom dan tipe datanya; primary key menandai baris unik, sedangkan foreign key menghubungkan tabel.",
+  "pplg|SQL: DDL & Pengelolaan Skema": "DDL adalah perintah SQL untuk membuat atau mengubah bentuk basis data dan tabel, bukan mengisi data sehari-hari.",
+  "pplg|SQL: DML & Operasi CRUD": "DML mengelola isi tabel: membuat, membaca, memperbarui, dan menghapus data dengan sasaran yang tepat.",
+  "pplg|Lingkungan Project Android & Konfigurasi": "Project Android berisi kode, pengaturan, sumber daya, dan manifest yang bersama-sama membentuk aplikasi.",
+  "pplg|Kotlin, State & Logika Aplikasi": "Kotlin adalah bahasa pemrograman Android; state menyimpan keadaan yang dapat berubah dan Compose menggambar ulang UI saat nilainya berubah.",
+  "pplg|UI dengan Jetpack Compose": "Jetpack Compose membangun tampilan Android dari komponen Kotlin seperti Column, Row, Card, Text, dan kolom input.",
+  "pplg|Navigasi, Form & Autentikasi": "Navigasi berpindah antarhalaman; form menerima masukan, sedangkan autentikasi memeriksa apakah pengguna boleh masuk."
 };

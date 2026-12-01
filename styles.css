@@ -282,8 +282,7 @@ select:focus, input[type="search"]:focus { caret-color: var(--accent); }
   .book-mark b { font-size: 1.3rem; }
   .quiz-toolbar { align-items: stretch; flex-direction: column; }
   .quiz-picker-fields { align-items: stretch; flex-direction: column; }
-  .quiz-picker-fields > .select-label, .quiz-picker { width: 100%; }
-  .quiz-toolbar select { width: 100%; }
+  .quiz-picker-fields > .select-label, .quiz-picker, #quiz-mode-control { width: 100%; }
   .quiz-total { flex-direction: row; align-items: center; justify-content: space-between; margin-left: 0; }
   .quiz-layout { grid-template-columns: 1fr; }
   .question-map { order: -1; }

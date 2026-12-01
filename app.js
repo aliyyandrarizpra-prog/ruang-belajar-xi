@@ -1,6 +1,6 @@
 (() => {
-  const rawQuestions = [...window.Q_PANCASILA, ...window.Q_EXTRA_PANCASILA, ...window.Q_BAHASA, ...window.Q_EXTRA_BAHASA, ...window.Q_PABP, ...window.Q_EXTRA_PABP, ...window.Q_PJOK, ...window.Q_ENGLISH, ...window.Q_SEJARAH, ...window.Q_KIK];
-  const subjectNames = { pancasila: "Pendidikan Pancasila", bahasa: "Bahasa Indonesia", pabp: "PABP", pjok: "PJOK", english: "Bahasa Inggris", sejarah: "Sejarah", kik: "KIK" };
+  const rawQuestions = [...window.Q_PANCASILA, ...window.Q_EXTRA_PANCASILA, ...window.Q_BAHASA, ...window.Q_EXTRA_BAHASA, ...window.Q_PABP, ...window.Q_EXTRA_PABP, ...window.Q_PJOK, ...window.Q_ENGLISH, ...window.Q_SEJARAH, ...window.Q_KIK, ...window.Q_MKK_DKV, ...window.Q_MKK_PPLG];
+  const subjectNames = { pancasila: "Pendidikan Pancasila", bahasa: "Bahasa Indonesia", pabp: "PABP", pjok: "PJOK", english: "Bahasa Inggris", sejarah: "Sejarah", kik: "KIK", mkk: "MKK DKV", pplg: "MKK PPLG" };
   const subjectFullNames = { ...subjectNames, kik: "Kreativitas, Inovasi & Kewirausahaan (KIK)" };
   function queueMotionRefresh(view = activeView) {
     requestAnimationFrame(() => window.studyMotion?.refresh(view));
@@ -76,13 +76,16 @@
   const sourceQuestions = rawQuestions.map(question => {
     const materialTitle = question.materialTitle || materialTitleForTopic(question.subject, question.topic, question.topic);
     const material = window.MATERI.find(item => item.subject === question.subject && item.title === materialTitle);
-    return { ...question, materialTitle, subtopic: question.topic, indicatorText: indicatorForQuestion(question), memoryTip: material?.memory || "Pahami kata kunci pada materi, lalu cocokkan dengan informasi dalam konteks." };
+    const mappedIndicator = ["mkk", "pplg"].includes(question.subject) && question.indicatorNo
+      ? window.KISI[question.subject].flatMap(group => group.items).find(item => item.number === question.indicatorNo)?.detail
+      : "";
+    return { ...question, materialTitle, subtopic: question.subtopic || question.topic, indicatorText: question.indicatorText || mappedIndicator || indicatorForQuestion(question), memoryTip: material?.memory || "Pahami kata kunci pada materi, lalu cocokkan dengan informasi dalam konteks." };
   });
   const answerOrderVersion = "balanced-a-e-v1";
   const optionIndexMaps = new Map();
   function balanceAnswerPositions(questionList) {
-    const counts = { pancasila: [0,0,0,0,0], bahasa: [0,0,0,0,0], pabp: [0,0,0,0,0], pjok: [0,0,0,0,0], english: [0,0,0,0,0], sejarah: [0,0,0,0,0], kik: [0,0,0,0,0] };
-    const seen = { pancasila: 0, bahasa: 0, pabp: 0, pjok: 0, english: 0, sejarah: 0, kik: 0 };
+    const counts = { pancasila: [0,0,0,0,0], bahasa: [0,0,0,0,0], pabp: [0,0,0,0,0], pjok: [0,0,0,0,0], english: [0,0,0,0,0], sejarah: [0,0,0,0,0], kik: [0,0,0,0,0], mkk: [0,0,0,0,0], pplg: [0,0,0,0,0] };
+    const seen = { pancasila: 0, bahasa: 0, pabp: 0, pjok: 0, english: 0, sejarah: 0, kik: 0, mkk: 0, pplg: 0 };
     return questionList.map(question => {
       const subjectCounts = counts[question.subject];
       const tieStart = seen[question.subject] % 5;
@@ -202,6 +205,8 @@
     const materialControl = document.getElementById("quiz-material-control");
     const materialValue = document.getElementById("quiz-material-value");
     const materialOptions = document.getElementById("quiz-material-options");
+    const modeValue = document.getElementById("quiz-mode-value");
+    const modeOptions = document.getElementById("quiz-mode-options");
     if (!subjectValue || !subjectOptions) return;
     subjectValue.textContent = subjectFullNames[quizSubject] || subjectNames[quizSubject];
     subjectOptions.innerHTML = Object.entries(subjectNames).map(([key, name]) => {
@@ -217,6 +222,11 @@
       const done = unitQuestions.filter(hasAnswer).length;
       return `<button type="button" class="quiz-picker-option" data-quiz-material="${escapeHTML(item.id)}" aria-pressed="${item.id === quizMaterialId}"><span class="quiz-picker-option-copy"><strong>${escapeHTML(item.title)}</strong><small>20 soal · ${done} dijawab</small></span><span class="quiz-picker-count">${done}/20</span></button>`;
     }).join("");
+    if (modeValue) modeValue.textContent = quizMode === "exam" ? "Mode simulasi, hasil di akhir" : "Mode latihan, ada pembahasan";
+    if (modeOptions) modeOptions.innerHTML = [
+      ["practice", "Mode latihan, ada pembahasan", "Dapatkan pembahasan setelah menjawab."],
+      ["exam", "Mode simulasi, hasil di akhir", "Kerjakan dulu; lihat ringkasan nilai di akhir."]
+    ].map(([value, label, detail]) => `<button type="button" class="quiz-picker-option" data-quiz-mode="${value}" aria-pressed="${value === quizMode}"><span class="quiz-picker-option-copy"><strong>${label}</strong><small>${detail}</small></span></button>`).join("");
   }
 
   function startQuiz(subject = "pancasila", mode = "practice", resume = false, requestedMaterialId = "") {
@@ -232,8 +242,6 @@
     }
     sessionQuestions = questions.filter(question => question.subject === subject && (subject !== "kik" || question.materialId === quizMaterialId));
     quizFinished = false;
-    const modeSelect = document.getElementById("quiz-mode");
-    if (modeSelect) modeSelect.value = mode;
     if (resume) {
       const next = sessionQuestions.findIndex(question => !hasAnswer(question));
       currentIndex = next >= 0 ? next : 0;
@@ -253,7 +261,7 @@
     document.getElementById("home-subject-list").innerHTML = Object.entries(subjectNames).map(([key, name]) => {
       const done = questions.filter(question => question.subject === key && hasAnswer(question)).length;
       const total = subjectCounts[key] || 0;
-      const description = key === "kik" ? "7 materi · 20 soal per materi" : `${total} soal berbasis konteks`;
+      const description = key === "kik" ? "7 materi · 20 soal per materi" : key === "mkk" ? "80 soal · 50 indikator kisi-kisi" : key === "pplg" ? "80 soal · basis data, SQL, Kotlin, dan Android" : `${total} soal berbasis konteks`;
       const buttonLabel = key === "kik" ? "Pilih materi" : done > 0 ? "Lanjutkan" : "Latihan mapel";
       return `<div class="subject-row">
         <div><h3>${escapeHTML(subjectFullNames[key] || name)}</h3><small>${description}</small></div>
@@ -435,6 +443,16 @@
         materialTitle: group.materialTitle
       })));
     }
+    if (activeKisi === "mkk" || activeKisi === "pplg") {
+      return window.KISI[activeKisi].flatMap(group => group.items.map(item => ({
+        id: `${activeKisi}-${item.number}`,
+        number: item.number,
+        group: group.group,
+        title: item.title,
+        detail: `${item.detail} · ${item.level} · ${item.form}`,
+        materialTitle: group.materialTitle
+      })));
+    }
     if (activeKisi === "sejarah") {
       return window.KISI.sejarah.map(([number, group, title, competency, type]) => ({
         id: `sejarah-${number}`,
@@ -522,6 +540,14 @@
       startQuiz("kik", quizMode, true, quizMaterialOption.dataset.quizMaterial);
       return;
     }
+    const quizModeOption = event.target.closest("[data-quiz-mode]");
+    if (quizModeOption) {
+      document.getElementById("quiz-mode-picker").open = false;
+      quizMode = quizModeOption.dataset.quizMode;
+      quizFinished = false;
+      renderQuiz();
+      return;
+    }
     const kisiButton = event.target.closest("[data-kisi-subject]");
     if (kisiButton) { setKisiSubject(kisiButton.dataset.kisiSubject); return; }
     const kisiOpenButton = event.target.closest("[data-kisi-open]");
@@ -543,7 +569,6 @@
     }
   });
 
-  document.getElementById("quiz-mode").addEventListener("change", event => { quizMode = event.target.value; quizFinished = false; renderQuiz(); });
   document.getElementById("submit-answer").addEventListener("click", submitCurrent);
   document.getElementById("previous-question").addEventListener("click", () => changeQuestion(-1));
   document.getElementById("next-question").addEventListener("click", () => changeQuestion(1));
