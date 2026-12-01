@@ -1,6 +1,6 @@
 (() => {
-  const rawQuestions = [...window.Q_PANCASILA, ...window.Q_EXTRA_PANCASILA, ...window.Q_BAHASA, ...window.Q_EXTRA_BAHASA, ...window.Q_PABP, ...window.Q_EXTRA_PABP, ...window.Q_PJOK, ...window.Q_ENGLISH];
-  const subjectNames = { pancasila: "Pendidikan Pancasila", bahasa: "Bahasa Indonesia", pabp: "PABP", pjok: "PJOK", english: "Bahasa Inggris" };
+  const rawQuestions = [...window.Q_PANCASILA, ...window.Q_EXTRA_PANCASILA, ...window.Q_BAHASA, ...window.Q_EXTRA_BAHASA, ...window.Q_PABP, ...window.Q_EXTRA_PABP, ...window.Q_PJOK, ...window.Q_ENGLISH, ...window.Q_SEJARAH];
+  const subjectNames = { pancasila: "Pendidikan Pancasila", bahasa: "Bahasa Indonesia", pabp: "PABP", pjok: "PJOK", english: "Bahasa Inggris", sejarah: "Sejarah" };
   function queueMotionRefresh(view = activeView) {
     requestAnimationFrame(() => window.studyMotion?.refresh(view));
   }
@@ -17,6 +17,14 @@
 
   function materialTitleForTopic(subject, topic, group = "") {
     const text = `${group} ${topic}`.toLocaleLowerCase("id");
+    if (subject === "sejarah") {
+      if (/sejarah dan kehidupan kontemporer|literasi sejarah digital|media sosial|hoaks|\bai\b|etika digital|transformasi digital|revolusi industri|dunia kerja|informasi sejarah/.test(text)) return "Sejarah digital dan kehidupan kontemporer";
+      if (/sumber|primer|sekunder|arsip|heuristik|kritik|verifikasi|interpretasi|kredibilitas|lisan|tertulis|benda/.test(text)) return "Sumber dan penelitian sejarah";
+      if (/diakronis|sinkronis|kronologi|linimasa/.test(text)) return "Kronologi, diakronis, dan sinkronis";
+      if (/manusia|pelaku|tokoh|generasi muda|pergerakan|pendidikan nasional/.test(text)) return "Manusia sebagai pelaku sejarah";
+      if (/manfaat|refleksi|identitas|masa depan|nilai perjuangan|pengambilan keputusan/.test(text)) return "Manfaat dan refleksi sejarah";
+      return "Hakikat dan konsep sejarah";
+    }
     if (subject === "pancasila") {
       if (group === "Hierarki peraturan" || /hierarki|lex superior|peraturan|pencabutan|pengujian|kekuatan mengikat/.test(text)) return "Hierarki dan pengujian peraturan";
       if (group === "Hak dan kewajiban" || /\bhak\b|kewajiban|demokrasi di era digital|tantangan hak|keseimbangan hak/.test(text)) return "Hak, kewajiban, dan demokrasi digital";
@@ -72,8 +80,8 @@
   const answerOrderVersion = "balanced-a-e-v1";
   const optionIndexMaps = new Map();
   function balanceAnswerPositions(questionList) {
-    const counts = { pancasila: [0,0,0,0,0], bahasa: [0,0,0,0,0], pabp: [0,0,0,0,0], pjok: [0,0,0,0,0], english: [0,0,0,0,0] };
-    const seen = { pancasila: 0, bahasa: 0, pabp: 0, pjok: 0, english: 0 };
+    const counts = { pancasila: [0,0,0,0,0], bahasa: [0,0,0,0,0], pabp: [0,0,0,0,0], pjok: [0,0,0,0,0], english: [0,0,0,0,0], sejarah: [0,0,0,0,0] };
+    const seen = { pancasila: 0, bahasa: 0, pabp: 0, pjok: 0, english: 0, sejarah: 0 };
     return questionList.map(question => {
       const subjectCounts = counts[question.subject];
       const tieStart = seen[question.subject] % 5;
@@ -103,7 +111,7 @@
     });
   }
   const questions = balanceAnswerPositions(sourceQuestions);
-  const subjectCounts = { pancasila: 80, bahasa: 80, pabp: 80, pjok: 80, english: 80 };
+  const subjectCounts = { pancasila: 80, bahasa: 80, pabp: 80, pjok: 80, english: 80, sejarah: 80 };
   const storeKey = "ruang-belajar-xi-v1";
   const emptyState = { answers: {}, kisiDone: {}, answerOrderVersion };
   let state = loadState();
@@ -381,6 +389,15 @@
   }
 
   function kisiEntries() {
+    if (activeKisi === "sejarah") {
+      return window.KISI.sejarah.map(([number, group, title, competency, type]) => ({
+        id: `sejarah-${number}`,
+        number,
+        group,
+        title,
+        detail: `${competency} · ${type}`
+      }));
+    }
     if (activeKisi === "english" || activeKisi === "pjok") {
       let number = 0;
       return window.KISI[activeKisi].flatMap(group => group.items.map(title => ({ id: activeKisi + "-" + (++number), number, group: group.group, title, detail: "Indikator latihan " + subjectNames[activeKisi] + " kelas XI." })));
@@ -403,8 +420,10 @@
   function renderKisi() {
     const search = document.getElementById("kisi-search").value.trim().toLocaleLowerCase("id");
     const notice = document.getElementById("kisi-notice");
-    notice.hidden = activeKisi !== "bahasa";
-    notice.textContent = "Catatan sumber: judul di dalam PDF menyebut ‘Kelas X 2026-27’, meskipun nama file menyebut Kelas XI. Materinya tentang teks prosedur dan teks resensi. Cocokkan tingkat kelasnya dengan guru.";
+    notice.hidden = activeKisi !== "bahasa" && activeKisi !== "sejarah";
+    notice.textContent = activeKisi === "sejarah"
+      ? "Matriks yang kamu kirim memuat 50 indikator soal. Paket latihan Sejarah berisi 80 soal; 30 soal tambahan mengembangkan variasi konteks dari indikator dan rangkuman materi."
+      : "Catatan sumber: judul di dalam PDF menyebut ‘Kelas X 2026-27’, meskipun nama file menyebut Kelas XI. Materinya tentang teks prosedur dan teks resensi. Cocokkan tingkat kelasnya dengan guru.";
     const entries = kisiEntries();
     const doneCount = entries.filter(entry => state.kisiDone[entry.id]).length;
     document.getElementById("kisi-progress-text").textContent = `${doneCount} dari ${entries.length} indikator ditandai`;
