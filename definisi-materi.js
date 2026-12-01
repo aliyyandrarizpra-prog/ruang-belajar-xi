@@ -28,5 +28,12 @@ window.DEFINISI_MATERI = {
   "sejarah|Sumber dan penelitian sejarah": "Sumber sejarah adalah bukti atau keterangan tentang masa lalu yang dikumpulkan, diperiksa, dan ditafsirkan.",
   "sejarah|Manusia sebagai pelaku sejarah": "Manusia menjadi pelaku yang membuat peristiwa dan juga menjadi bagian kehidupan yang dipelajari dalam sejarah.",
   "sejarah|Sejarah digital dan kehidupan kontemporer": "Sejarah digital memakai teknologi untuk menemukan, menyimpan, dan membagikan informasi sejarah yang tetap perlu diperiksa.",
-  "sejarah|Manfaat dan refleksi sejarah": "Belajar sejarah membantu memahami asal suatu keadaan dan memakai pelajaran masa lalu saat mengambil keputusan sekarang."
+  "sejarah|Manfaat dan refleksi sejarah": "Belajar sejarah membantu memahami asal suatu keadaan dan memakai pelajaran masa lalu saat mengambil keputusan sekarang.",
+  "kik|Karakter Personal & Talent Mapping": "Talent mapping adalah cara memetakan minat, kemampuan, nilai, dan peluang agar seseorang dapat memilih langkah pengembangan diri yang sesuai.",
+  "kik|Analisis SWOT": "Analisis SWOT adalah cara mengelompokkan kekuatan dan kelemahan internal serta peluang dan ancaman dari lingkungan luar.",
+  "kik|Design Thinking: Empati & Definisi Masalah": "Empati berusaha memahami pengalaman pengguna; definisi merangkum kebutuhan mereka menjadi masalah yang jelas dan terbuka.",
+  "kik|Ideasi & Pemilihan Gagasan": "Ideasi adalah proses menghasilkan berbagai kemungkinan solusi, lalu memilih gagasan yang bermanfaat dan dapat diuji.",
+  "kik|Prototipe, Pengujian & Iterasi": "Prototipe adalah wujud awal yang dapat dicoba; iterasi adalah pengulangan perbaikan berdasarkan hasil pengujian.",
+  "kik|Produk Inovatif, Peluang & Nilai Pelanggan": "Produk inovatif memberi manfaat nyata; peluang muncul saat kebutuhan pengguna yang belum terpenuhi dapat dijawab dengan solusi yang layak.",
+  "kik|Spesifikasi, Keberlanjutan, Biaya & Peluncuran": "Spesifikasi menjelaskan kriteria produk yang dapat diuji; biaya dan rencana peluncuran membantu menilai kesiapan usaha."
 };
