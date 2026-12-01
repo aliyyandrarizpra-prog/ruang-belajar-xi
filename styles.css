@@ -216,6 +216,9 @@ select:focus, input[type="search"]:focus { caret-color: var(--accent); }
 .material-reading { min-height: 380px; padding: clamp(1.2rem, 3vw, 2rem); }
 .material-reading h2 { margin-bottom: .9rem; }
 .material-reading > p { color: var(--ink-soft); }
+.material-definition { margin: 0 0 1rem; padding: .85rem 1rem; border: 1px solid #c8d8dd; border-left: 4px solid var(--blue); background: var(--paper-blue); }
+.material-definition strong { display: block; margin-bottom: .25rem; color: var(--ink); font-size: .8rem; }
+.material-definition p { margin: 0; color: var(--ink-soft); line-height: 1.55; }
 .material-reading ul { display: grid; gap: .55rem; padding-left: 1.25rem; }
 .material-reading li { padding-left: .2rem; }
 .material-memory, .material-example { margin-top: 1rem; padding: .8rem .95rem; border: 1px solid var(--rule); }

@@ -420,10 +420,8 @@
   function renderKisi() {
     const search = document.getElementById("kisi-search").value.trim().toLocaleLowerCase("id");
     const notice = document.getElementById("kisi-notice");
-    notice.hidden = activeKisi !== "bahasa" && activeKisi !== "sejarah";
-    notice.textContent = activeKisi === "sejarah"
-      ? "Matriks yang kamu kirim memuat 50 indikator soal. Paket latihan Sejarah berisi 80 soal; 30 soal tambahan mengembangkan variasi konteks dari indikator dan rangkuman materi."
-      : "Catatan sumber: judul di dalam PDF menyebut ‘Kelas X 2026-27’, meskipun nama file menyebut Kelas XI. Materinya tentang teks prosedur dan teks resensi. Cocokkan tingkat kelasnya dengan guru.";
+    notice.hidden = activeKisi !== "bahasa";
+    notice.textContent = "Catatan sumber: judul di dalam PDF menyebut ‘Kelas X 2026-27’, meskipun nama file menyebut Kelas XI. Materinya tentang teks prosedur dan teks resensi. Cocokkan tingkat kelasnya dengan guru.";
     const entries = kisiEntries();
     const doneCount = entries.filter(entry => state.kisiDone[entry.id]).length;
     document.getElementById("kisi-progress-text").textContent = `${doneCount} dari ${entries.length} indikator ditandai`;
@@ -449,7 +447,8 @@
   function renderMaterials() {
     document.getElementById("materials-nav").innerHTML = window.MATERI.map((item, index) => `<button type="button" class="material-nav-button ${index === activeMaterial ? "is-active" : ""}" data-material="${index}">${escapeHTML(item.title)}<small>${escapeHTML(subjectNames[item.subject])}</small></button>`).join("");
     const item = window.MATERI[activeMaterial];
-    document.getElementById("material-reading").innerHTML = `<h2>${escapeHTML(item.title)}</h2><p>${escapeHTML(item.summary)}</p><ul>${item.points.map(point => `<li>${escapeHTML(point)}</li>`).join("")}</ul><aside class="material-memory"><strong>Hafalan cepat</strong><p>${escapeHTML(item.memory)}</p></aside><aside class="material-example"><strong>Contoh sederhana</strong><p>${escapeHTML(item.example)}</p></aside><p class="source-note"><strong>Bahan:</strong> ${escapeHTML(item.source)}</p><button type="button" class="button button-primary" data-start-subject="${item.subject}">Latihan ${escapeHTML(subjectNames[item.subject])}</button>`;
+    const definition = window.DEFINISI_MATERI[`${item.subject}|${item.title}`] || item.summary;
+    document.getElementById("material-reading").innerHTML = `<h2>${escapeHTML(item.title)}</h2><aside class="material-definition"><strong>Pengertian singkat</strong><p>${escapeHTML(definition)}</p></aside><p>${escapeHTML(item.summary)}</p><ul>${item.points.map(point => `<li>${escapeHTML(point)}</li>`).join("")}</ul><aside class="material-memory"><strong>Hafalan cepat</strong><p>${escapeHTML(item.memory)}</p></aside><aside class="material-example"><strong>Contoh sederhana</strong><p>${escapeHTML(item.example)}</p></aside><p class="source-note"><strong>Bahan:</strong> ${escapeHTML(item.source)}</p><button type="button" class="button button-primary" data-start-subject="${item.subject}">Latihan ${escapeHTML(subjectNames[item.subject])}</button>`;
     document.getElementById("official-sources").innerHTML = window.SOURCES.map(source => `<div class="source-row"><a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(source.label)}</a><span>${escapeHTML(source.note)}</span></div>`).join("");
     queueMotionRefresh("materi");
   }
