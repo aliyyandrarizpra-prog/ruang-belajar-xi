@@ -189,7 +189,6 @@ select:focus, input[type="search"]:focus { caret-color: var(--accent); }
 .subject-tab:hover { color: var(--ink); background: var(--paper); }
 .subject-tab.is-active { color: var(--accent-dark); border-color: #e0b5a9; background: var(--accent-soft); font-weight: 700; }
 .search-label input { width: min(280px, 32vw); }
-.notice { margin-top: 1rem; padding: .85rem 1rem; border: 1px solid #ddc98f; background: #fbf4df; color: #584317; font-size: .9rem; }
 .kisi-progress { display: grid; grid-template-columns: auto minmax(150px, 360px); align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; color: var(--ink-soft); font-size: .82rem; }
 .kisi-content { border-top: 1px solid var(--rule-dark); }
 .kisi-group-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1rem .15rem .55rem; border-bottom: 1px solid var(--rule); }

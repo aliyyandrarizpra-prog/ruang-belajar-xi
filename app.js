@@ -419,9 +419,6 @@
 
   function renderKisi() {
     const search = document.getElementById("kisi-search").value.trim().toLocaleLowerCase("id");
-    const notice = document.getElementById("kisi-notice");
-    notice.hidden = activeKisi !== "bahasa";
-    notice.textContent = "Catatan sumber: judul di dalam PDF menyebut ‘Kelas X 2026-27’, meskipun nama file menyebut Kelas XI. Materinya tentang teks prosedur dan teks resensi. Cocokkan tingkat kelasnya dengan guru.";
     const entries = kisiEntries();
     const doneCount = entries.filter(entry => state.kisiDone[entry.id]).length;
     document.getElementById("kisi-progress-text").textContent = `${doneCount} dari ${entries.length} indikator ditandai`;
