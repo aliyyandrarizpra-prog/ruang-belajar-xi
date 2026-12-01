@@ -242,6 +242,11 @@ select:focus, input[type="search"]:focus { caret-color: var(--accent); }
 .material-example { border-left: 4px solid var(--blue); background: var(--paper-blue); }
 .material-memory strong, .material-example strong { display: block; margin-bottom: .2rem; color: var(--ink); font-size: .8rem; }
 .material-memory p, .material-example p { margin: 0; color: var(--ink-soft); font-size: .9rem; }
+.material-more { margin-top: 1rem; border: 1px solid var(--rule); background: #fbfaf5; }
+.material-more summary { padding: .85rem 1rem; color: var(--blue); font-weight: 700; cursor: pointer; }
+.material-more[open] summary { border-bottom: 1px solid var(--rule); }
+.material-more > p { margin: .9rem 1rem; color: var(--ink-soft); }
+.material-more ul { margin: 0 1rem 1rem; }
 .source-list { margin-top: 2.5rem; padding-top: 1.2rem; border-top: 1px solid var(--rule-dark); }
 .source-list h2 { font-size: 1.5rem; }
 .source-row { display: grid; grid-template-columns: minmax(220px, .55fr) 1fr; gap: 1rem; padding: .72rem 0; border-top: 1px solid var(--rule); }
