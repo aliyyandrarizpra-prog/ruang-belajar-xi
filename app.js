@@ -1,7 +1,8 @@
 (() => {
-  const rawQuestions = [...window.Q_PANCASILA, ...window.Q_EXTRA_PANCASILA, ...window.Q_BAHASA, ...window.Q_EXTRA_BAHASA, ...window.Q_PABP, ...window.Q_EXTRA_PABP, ...window.Q_PJOK, ...window.Q_ENGLISH, ...window.Q_SEJARAH, ...window.Q_KIK, ...window.Q_MKK_DKV, ...window.Q_MKK_PPLG];
-  const subjectNames = { pancasila: "Pendidikan Pancasila", bahasa: "Bahasa Indonesia", pabp: "PABP", pjok: "PJOK", english: "Bahasa Inggris", sejarah: "Sejarah", kik: "KIK", mkk: "MKK DKV", pplg: "MKK PPLG" };
-  const subjectFullNames = { ...subjectNames, kik: "Kreativitas, Inovasi & Kewirausahaan (KIK)" };
+  const rawQuestions = [...window.Q_PANCASILA, ...window.Q_EXTRA_PANCASILA, ...window.Q_BAHASA, ...window.Q_EXTRA_BAHASA, ...window.Q_PABP, ...window.Q_EXTRA_PABP, ...window.Q_PJOK, ...window.Q_ENGLISH, ...window.Q_SEJARAH, ...window.Q_KIK, ...window.Q_MPP, ...window.Q_MKK_DKV, ...window.Q_MKK_PPLG];
+  const subjectNames = { pancasila: "Pendidikan Pancasila", bahasa: "Bahasa Indonesia", pabp: "PABP", pjok: "PJOK", english: "Bahasa Inggris", sejarah: "Sejarah", kik: "KIK", mpp: "MPP 1 DKV XI", mkk: "MKK DKV", pplg: "MKK PPLG" };
+  const subjectFullNames = { ...subjectNames, kik: "Kreativitas, Inovasi & Kewirausahaan (KIK)", mpp: "MPP 1 DKV XI · Artificial Intelligence" };
+  const unitSubjects = new Set(["kik", "mpp"]);
   function queueMotionRefresh(view = activeView) {
     requestAnimationFrame(() => window.studyMotion?.refresh(view));
   }
@@ -84,8 +85,8 @@
   const answerOrderVersion = "balanced-a-e-v1";
   const optionIndexMaps = new Map();
   function balanceAnswerPositions(questionList) {
-    const counts = { pancasila: [0,0,0,0,0], bahasa: [0,0,0,0,0], pabp: [0,0,0,0,0], pjok: [0,0,0,0,0], english: [0,0,0,0,0], sejarah: [0,0,0,0,0], kik: [0,0,0,0,0], mkk: [0,0,0,0,0], pplg: [0,0,0,0,0] };
-    const seen = { pancasila: 0, bahasa: 0, pabp: 0, pjok: 0, english: 0, sejarah: 0, kik: 0, mkk: 0, pplg: 0 };
+    const counts = { pancasila: [0,0,0,0,0], bahasa: [0,0,0,0,0], pabp: [0,0,0,0,0], pjok: [0,0,0,0,0], english: [0,0,0,0,0], sejarah: [0,0,0,0,0], kik: [0,0,0,0,0], mpp: [0,0,0,0,0], mkk: [0,0,0,0,0], pplg: [0,0,0,0,0] };
+    const seen = { pancasila: 0, bahasa: 0, pabp: 0, pjok: 0, english: 0, sejarah: 0, kik: 0, mpp: 0, mkk: 0, pplg: 0 };
     return questionList.map(question => {
       const subjectCounts = counts[question.subject];
       const tieStart = seen[question.subject] % 5;
@@ -210,15 +211,20 @@
     if (!subjectValue || !subjectOptions) return;
     subjectValue.textContent = subjectFullNames[quizSubject] || subjectNames[quizSubject];
     subjectOptions.innerHTML = Object.entries(subjectNames).map(([key, name]) => {
-      const detail = key === "kik" ? "7 materi · 20 soal per materi" : `${subjectCounts[key]} soal latihan`;
-      return `<button type="button" class="quiz-picker-option" data-quiz-subject="${key}" aria-pressed="${key === quizSubject}"><span class="quiz-picker-option-copy"><strong>${escapeHTML(subjectFullNames[key] || name)}</strong><small>${detail}</small></span><span class="quiz-picker-count">${key === "kik" ? "7 materi" : subjectCounts[key]}</span></button>`;
+      const unitCount = window.MATERI.filter(item => item.subject === key).length;
+      const detail = unitSubjects.has(key) ? `${unitCount} materi · 20 soal per materi` : `${subjectCounts[key]} soal latihan`;
+      return `<button type="button" class="quiz-picker-option" data-quiz-subject="${key}" aria-pressed="${key === quizSubject}"><span class="quiz-picker-option-copy"><strong>${escapeHTML(subjectFullNames[key] || name)}</strong><small>${detail}</small></span><span class="quiz-picker-count">${unitSubjects.has(key) ? `${unitCount} materi` : subjectCounts[key]}</span></button>`;
     }).join("");
-    const units = window.MATERI.filter(item => item.subject === "kik");
+    const units = window.MATERI.filter(item => item.subject === quizSubject);
     const activeUnit = units.find(item => item.id === quizMaterialId) || units[0];
-    if (materialControl) materialControl.hidden = quizSubject !== "kik";
+    if (materialControl) materialControl.hidden = !unitSubjects.has(quizSubject);
+    const materialLabel = materialControl?.querySelector("span");
+    if (materialLabel) materialLabel.textContent = `Materi ${subjectNames[quizSubject]} · 20 soal`;
+    const materialSummary = document.querySelector("#quiz-material-picker summary");
+    if (materialSummary) materialSummary.setAttribute("aria-label", `Pilih materi ${subjectNames[quizSubject]}`);
     if (activeUnit && materialValue) materialValue.textContent = activeUnit.title;
     if (materialOptions) materialOptions.innerHTML = units.map(item => {
-      const unitQuestions = questions.filter(question => question.subject === "kik" && question.materialId === item.id);
+      const unitQuestions = questions.filter(question => question.subject === quizSubject && question.materialId === item.id);
       const done = unitQuestions.filter(hasAnswer).length;
       return `<button type="button" class="quiz-picker-option" data-quiz-material="${escapeHTML(item.id)}" aria-pressed="${item.id === quizMaterialId}"><span class="quiz-picker-option-copy"><strong>${escapeHTML(item.title)}</strong><small>20 soal · ${done} dijawab</small></span><span class="quiz-picker-count">${done}/20</span></button>`;
     }).join("");
@@ -232,15 +238,15 @@
   function startQuiz(subject = "pancasila", mode = "practice", resume = false, requestedMaterialId = "") {
     quizSubject = subject;
     quizMode = mode;
-    if (subject === "kik") {
-      const kikUnits = window.MATERI.filter(item => item.subject === "kik");
-      if (requestedMaterialId && kikUnits.some(item => item.id === requestedMaterialId)) quizMaterialId = requestedMaterialId;
+    if (unitSubjects.has(subject)) {
+      const units = window.MATERI.filter(item => item.subject === subject);
+      if (requestedMaterialId && units.some(item => item.id === requestedMaterialId)) quizMaterialId = requestedMaterialId;
       else if (resume) {
-        const nextUnit = kikUnits.find(item => questions.some(question => question.subject === "kik" && question.materialId === item.id && !hasAnswer(question)));
+        const nextUnit = units.find(item => questions.some(question => question.subject === subject && question.materialId === item.id && !hasAnswer(question)));
         if (nextUnit) quizMaterialId = nextUnit.id;
-      } else if (!kikUnits.some(item => item.id === quizMaterialId)) quizMaterialId = kikUnits[0]?.id || "";
+      } else if (!units.some(item => item.id === quizMaterialId)) quizMaterialId = units[0]?.id || "";
     }
-    sessionQuestions = questions.filter(question => question.subject === subject && (subject !== "kik" || question.materialId === quizMaterialId));
+    sessionQuestions = questions.filter(question => question.subject === subject && (!unitSubjects.has(subject) || question.materialId === quizMaterialId));
     quizFinished = false;
     if (resume) {
       const next = sessionQuestions.findIndex(question => !hasAnswer(question));
@@ -261,8 +267,9 @@
     document.getElementById("home-subject-list").innerHTML = Object.entries(subjectNames).map(([key, name]) => {
       const done = questions.filter(question => question.subject === key && hasAnswer(question)).length;
       const total = subjectCounts[key] || 0;
-      const description = key === "kik" ? "7 materi · 20 soal per materi" : key === "mkk" ? "80 soal · 50 indikator kisi-kisi" : key === "pplg" ? "80 soal · basis data, SQL, Kotlin, dan Android" : `${total} soal berbasis konteks`;
-      const buttonLabel = key === "kik" ? "Pilih materi" : done > 0 ? "Lanjutkan" : "Latihan mapel";
+      const unitCount = window.MATERI.filter(item => item.subject === key).length;
+      const description = unitSubjects.has(key) ? `${unitCount} materi · 20 soal per materi` : key === "mkk" ? "80 soal · 50 indikator kisi-kisi" : key === "pplg" ? "80 soal · basis data, SQL, Kotlin, dan Android" : `${total} soal berbasis konteks`;
+      const buttonLabel = unitSubjects.has(key) ? "Pilih materi" : done > 0 ? "Lanjutkan" : "Latihan mapel";
       return `<div class="subject-row">
         <div><h3>${escapeHTML(subjectFullNames[key] || name)}</h3><small>${description}</small></div>
         <div class="subject-progress"><span>${done}/${total}</span><div class="progress-track" aria-hidden="true"><span style="width:${done / total * 100}%"></span></div></div>
@@ -399,7 +406,7 @@
     const percent = total ? Math.round(correctQuestions.length / total * 100) : 0;
     const panel = document.getElementById("quiz-results");
     panel.hidden = false;
-    const resultTitle = quizSubject === "kik" ? `${subjectFullNames.kik} · ${window.MATERI.find(item => item.id === quizMaterialId)?.title || ""}` : subjectFullNames[quizSubject];
+    const resultTitle = unitSubjects.has(quizSubject) ? `${subjectFullNames[quizSubject]} · ${window.MATERI.find(item => item.id === quizMaterialId)?.title || ""}` : subjectFullNames[quizSubject];
     panel.innerHTML = `<div class="result-header"><div><h2>Hasil latihan</h2><p>${escapeHTML(resultTitle)} · ${quizMode === "exam" ? "Mode simulasi" : "Mode latihan"}</p></div><strong class="result-score">${percent}%</strong></div>
       <div class="result-breakdown"><span><strong>${correctQuestions.length}</strong> benar</span><span><strong>${answeredQuestions.length - correctQuestions.length}</strong> perlu ditinjau</span><span><strong>${total - answeredQuestions.length}</strong> belum dijawab</span></div>
       <div class="result-review"><h3>Soal untuk ditinjau</h3>${missed.length ? missed.map(question => `<div class="review-row"><h3>${escapeHTML(question.topic)} · ${escapeHTML(question.prompt)}</h3><p><strong>Kunci:</strong> ${answerLabels(question.answer)}.</p><p>${escapeHTML(question.explanation)}</p><button class="text-button" type="button" data-review-id="${question.id}">Buka soal</button></div>`).join("") : "<p>Semua jawaban tepat. Kerja bagus.</p>"}</div>`;
@@ -432,10 +439,10 @@
   }
 
   function kisiEntries() {
-    if (activeKisi === "kik") {
+    if (unitSubjects.has(activeKisi)) {
       let number = 0;
-      return window.KISI.kik.flatMap((group, groupIndex) => group.items.map((item, itemIndex) => ({
-        id: `kik-${groupIndex + 1}-${itemIndex + 1}`,
+      return window.KISI[activeKisi].flatMap((group, groupIndex) => group.items.map((item, itemIndex) => ({
+        id: `${activeKisi}-${groupIndex + 1}-${itemIndex + 1}`,
         number: ++number,
         group: group.group,
         title: item.title,
@@ -516,7 +523,7 @@
     const example = simple.example || item.example;
     const memory = simple.memory || item.memory;
     const materialAttribute = item.id ? `data-start-material="${escapeHTML(item.id)}"` : "";
-    const practiceLabel = item.subject === "kik" ? "Latihan materi ini" : `Latihan ${subjectNames[item.subject]}`;
+    const practiceLabel = unitSubjects.has(item.subject) ? "Latihan materi ini" : `Latihan ${subjectNames[item.subject]}`;
     document.getElementById("material-reading").innerHTML = `<h2>${escapeHTML(item.title)}</h2><aside class="material-definition"><strong>Pengertian mudah</strong><p>${escapeHTML(definition)}</p></aside><aside class="material-example"><strong>Contoh singkat</strong><p>${escapeHTML(example)}</p></aside><aside class="material-memory"><strong>Ingat ini</strong><p>${escapeHTML(memory)}</p></aside><details class="material-more"><summary>Baca penjelasan tambahan</summary><p>${escapeHTML(summary)}</p><ul>${points.map(point => `<li>${escapeHTML(point)}</li>`).join("")}</ul></details><p class="source-note"><strong>Bahan:</strong> ${escapeHTML(item.source)}</p><button type="button" class="button button-primary" data-start-subject="${item.subject}" ${materialAttribute}>${escapeHTML(practiceLabel)}</button>`;
     document.getElementById("official-sources").innerHTML = window.SOURCES.map(source => `<div class="source-row"><a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(source.label)}</a><span>${escapeHTML(source.note)}</span></div>`).join("");
     queueMotionRefresh("materi");
@@ -543,7 +550,7 @@
     const quizMaterialOption = event.target.closest("[data-quiz-material]");
     if (quizMaterialOption) {
       document.getElementById("quiz-material-picker").open = false;
-      startQuiz("kik", quizMode, true, quizMaterialOption.dataset.quizMaterial);
+      startQuiz(quizSubject, quizMode, true, quizMaterialOption.dataset.quizMaterial);
       return;
     }
     const quizModeOption = event.target.closest("[data-quiz-mode]");

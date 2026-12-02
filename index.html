@@ -21,21 +21,24 @@
   <script defer src="q-english.js"></script>
   <script defer src="q-sejarah.js?v=20261201-1"></script>
   <script defer src="q-kik.js?v=20261201-1"></script>
+  <script defer src="q-mpp.js?v=20261202-1"></script>
   <script defer src="q-mkk-dkv.js?v=20261201-1"></script>
   <script defer src="q-mkk-pplg.js?v=20261201-1"></script>
   <script defer src="kisi.js"></script>
   <script defer src="kisi-sejarah.js?v=20261201-1"></script>
   <script defer src="kisi-kik.js?v=20261201-1"></script>
+  <script defer src="kisi-mpp.js?v=20261202-1"></script>
   <script defer src="kisi-mkk-dkv.js?v=20261201-1"></script>
   <script defer src="kisi-mkk-pplg.js?v=20261201-1"></script>
   <script defer src="materi.js"></script>
   <script defer src="materi-sejarah.js?v=20261201-1"></script>
   <script defer src="materi-kik.js?v=20261201-1"></script>
+  <script defer src="materi-mpp.js?v=20261202-1"></script>
   <script defer src="materi-mkk-dkv.js?v=20261201-1"></script>
   <script defer src="materi-mkk-pplg.js?v=20261201-1"></script>
   <script defer src="definisi-materi.js?v=20261201-5"></script>
   <script defer src="materi-mudah.js?v=20261201-1"></script>
-  <script defer src="app.js?v=20261201-8"></script>
+  <script defer src="app.js?v=20261202-1"></script>
   <script defer src="motion-effects.js?v=20261130-2"></script>
 </head>
 <body>
@@ -74,6 +77,7 @@
           <div class="sheet-subject"><span>Bahasa Inggris</span><b>80</b></div>
           <div class="sheet-subject"><span>Sejarah</span><b>80</b></div>
           <div class="sheet-subject"><span>KIK · 7 materi</span><b>7 × 20</b></div>
+          <div class="sheet-subject"><span>MPP 1 DKV · 6 materi</span><b>6 × 20</b></div>
           <div class="sheet-subject"><span>MKK DKV</span><b>80</b></div>
           <div class="sheet-subject"><span>MKK PPLG</span><b>80</b></div>
         </aside>
@@ -112,9 +116,9 @@
             </details>
           </div>
           <div class="select-label" id="quiz-material-control" hidden>
-            <span>Materi KIK · 20 soal</span>
+            <span>Materi pilihan · 20 soal</span>
             <details class="quiz-picker" id="quiz-material-picker">
-              <summary aria-label="Pilih materi KIK"><span id="quiz-material-value"></span></summary>
+              <summary aria-label="Pilih materi"><span id="quiz-material-value"></span></summary>
               <div class="quiz-picker-list" id="quiz-material-options"></div>
             </details>
           </div>
@@ -167,6 +171,7 @@
           <button type="button" class="subject-tab" data-kisi-subject="english" role="tab" aria-selected="false">Bahasa Inggris</button>
           <button type="button" class="subject-tab" data-kisi-subject="sejarah" role="tab" aria-selected="false">Sejarah</button>
           <button type="button" class="subject-tab" data-kisi-subject="kik" role="tab" aria-selected="false">KIK</button>
+          <button type="button" class="subject-tab" data-kisi-subject="mpp" role="tab" aria-selected="false">MPP 1 DKV</button>
           <button type="button" class="subject-tab" data-kisi-subject="mkk" role="tab" aria-selected="false">MKK DKV</button>
           <button type="button" class="subject-tab" data-kisi-subject="pplg" role="tab" aria-selected="false">MKK PPLG</button>
         </div>

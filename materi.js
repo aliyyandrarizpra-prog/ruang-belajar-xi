@@ -38,5 +38,8 @@ window.SOURCES = [
   {label:"World Athletics - Shot Put", url:"https://worldathletics.org/disciplines/throws/shot-put", note:"Teknik pegangan, posisi, tolakan, dan aturan dasar tolak peluru."},
   {label:"World Athletics - Triple Jump", url:"https://worldathletics.org/disciplines/long-jumping-event/triple-jump", note:"Urutan fase hop, step, dan jump."},
   {label:"World Gymnastics - Rhythmic Apparatus", url:"https://www.gymnastics.sport/site/pages/disciplines/app-rg.php", note:"Pengenalan alat dan elemen senam ritmik."},
-  {label:"World Gymnastics - Floor Exercise", url:"https://www.gymnastics.sport/site/pages/disciplines/app-wag.php", note:"Gambaran gerak tari, lompatan, putaran, dan tumbling pada floor exercise."}
+  {label:"World Gymnastics - Floor Exercise", url:"https://www.gymnastics.sport/site/pages/disciplines/app-wag.php", note:"Gambaran gerak tari, lompatan, putaran, dan tumbling pada floor exercise."},
+  {label:"UU No. 28 Tahun 2014 tentang Hak Cipta - JDIH BPK", url:"https://peraturan.bpk.go.id/Details/38690", note:"Teks resmi Undang-Undang Hak Cipta."},
+  {label:"DJKI - AI bukan pengganti manusia dalam penciptaan karya", url:"https://www.dgip.go.id/artikel/detail-artikel-berita/pemerintah-ai-bukan-pengganti-manusia-dalam-penciptaan-karya?kategori=liputan-humas", note:"Penjelasan DJKI tentang peran manusia dalam penciptaan karya berbantuan AI."},
+  {label:"DJKI - Hukum menikmati drama pendek AI", url:"https://www.dgip.go.id/artikel/detail-artikel-berita/hukum-menikmati-drama-pendek-ai", note:"Bacaan DJKI mengenai AI dan hak cipta."}
 ];
