@@ -1,7 +1,7 @@
 (() => {
-  const rawQuestions = [...window.Q_PANCASILA, ...window.Q_EXTRA_PANCASILA, ...window.Q_BAHASA, ...window.Q_EXTRA_BAHASA, ...window.Q_PABP, ...window.Q_EXTRA_PABP, ...window.Q_PJOK, ...window.Q_ENGLISH, ...window.Q_SEJARAH, ...window.Q_KIK, ...window.Q_MPP, ...window.Q_MKK_DKV, ...window.Q_MKK_PPLG];
-  const subjectNames = { pancasila: "Pendidikan Pancasila", bahasa: "Bahasa Indonesia", pabp: "PABP", pjok: "PJOK", english: "Bahasa Inggris", sejarah: "Sejarah", kik: "KIK", mpp: "MPP 1 DKV XI", mkk: "MKK DKV", pplg: "MKK PPLG" };
-  const subjectFullNames = { ...subjectNames, kik: "Kreativitas, Inovasi & Kewirausahaan (KIK)", mpp: "MPP 1 DKV XI · Artificial Intelligence" };
+  const rawQuestions = [...window.Q_PANCASILA, ...window.Q_EXTRA_PANCASILA, ...window.Q_BAHASA, ...window.Q_EXTRA_BAHASA, ...window.Q_PABP, ...window.Q_EXTRA_PABP, ...window.Q_PJOK, ...window.Q_ENGLISH, ...window.Q_SEJARAH, ...window.Q_KIK, ...window.Q_MPP, ...window.Q_MATEMATIKA, ...window.Q_MKK_DKV, ...window.Q_MKK_PPLG];
+  const subjectNames = { pancasila: "Pendidikan Pancasila", bahasa: "Bahasa Indonesia", pabp: "PABP", pjok: "PJOK", english: "Bahasa Inggris", sejarah: "Sejarah", kik: "KIK", mpp: "MPP 1 DKV XI", matematika: "Matematika", mkk: "MKK DKV", pplg: "MKK PPLG" };
+  const subjectFullNames = { ...subjectNames, kik: "Kreativitas, Inovasi & Kewirausahaan (KIK)", mpp: "MPP 1 DKV XI · Artificial Intelligence", matematika: "Matematika · ASAS XI Ganjil 2026" };
   const unitSubjects = new Set(["kik", "mpp"]);
   function queueMotionRefresh(view = activeView) {
     requestAnimationFrame(() => window.studyMotion?.refresh(view));
@@ -85,9 +85,10 @@
   const answerOrderVersion = "balanced-a-e-v1";
   const optionIndexMaps = new Map();
   function balanceAnswerPositions(questionList) {
-    const counts = { pancasila: [0,0,0,0,0], bahasa: [0,0,0,0,0], pabp: [0,0,0,0,0], pjok: [0,0,0,0,0], english: [0,0,0,0,0], sejarah: [0,0,0,0,0], kik: [0,0,0,0,0], mpp: [0,0,0,0,0], mkk: [0,0,0,0,0], pplg: [0,0,0,0,0] };
-    const seen = { pancasila: 0, bahasa: 0, pabp: 0, pjok: 0, english: 0, sejarah: 0, kik: 0, mpp: 0, mkk: 0, pplg: 0 };
+    const counts = { pancasila: [0,0,0,0,0], bahasa: [0,0,0,0,0], pabp: [0,0,0,0,0], pjok: [0,0,0,0,0], english: [0,0,0,0,0], sejarah: [0,0,0,0,0], kik: [0,0,0,0,0], mpp: [0,0,0,0,0], matematika: [0,0,0,0,0], mkk: [0,0,0,0,0], pplg: [0,0,0,0,0] };
+    const seen = { pancasila: 0, bahasa: 0, pabp: 0, pjok: 0, english: 0, sejarah: 0, kik: 0, mpp: 0, matematika: 0, mkk: 0, pplg: 0 };
     return questionList.map(question => {
+      if (question.preserveOptionOrder) return { ...question, answer: [...question.answer] };
       const subjectCounts = counts[question.subject];
       const tieStart = seen[question.subject] % 5;
       const correctIndexes = [...question.answer].sort((a,b) => a-b);
@@ -268,7 +269,7 @@
       const done = questions.filter(question => question.subject === key && hasAnswer(question)).length;
       const total = subjectCounts[key] || 0;
       const unitCount = window.MATERI.filter(item => item.subject === key).length;
-      const description = unitSubjects.has(key) ? `${unitCount} materi · 20 soal per materi` : key === "mkk" ? "80 soal · 50 indikator kisi-kisi" : key === "pplg" ? "80 soal · basis data, SQL, Kotlin, dan Android" : `${total} soal berbasis konteks`;
+      const description = unitSubjects.has(key) ? `${unitCount} materi · 20 soal per materi` : key === "matematika" ? `${total} soal · peluang & kaidah pencacahan` : key === "mkk" ? "80 soal · 50 indikator kisi-kisi" : key === "pplg" ? "80 soal · basis data, SQL, Kotlin, dan Android" : `${total} soal berbasis konteks`;
       const buttonLabel = unitSubjects.has(key) ? "Pilih materi" : done > 0 ? "Lanjutkan" : "Latihan mapel";
       return `<div class="subject-row">
         <div><h3>${escapeHTML(subjectFullNames[key] || name)}</h3><small>${description}</small></div>
@@ -310,7 +311,8 @@
     document.getElementById("question-count").textContent = `Soal ${currentIndex + 1} dari ${total}`;
     document.getElementById("question-subject").textContent = subjectNames[question.subject];
     document.getElementById("question-level").textContent = question.level;
-    document.getElementById("question-content").innerHTML = `
+    document.getElementById("question-content").innerHTML = question.preserveSourceText ? `
+      <h2 class="question-prompt">${escapeHTML(question.prompt)}</h2>` : `
       <section class="question-learning" aria-label="Panduan belajar soal">
         <div class="question-study-grid">
           <div class="question-study-field"><span>Materi</span><strong>${escapeHTML(question.materialTitle)}</strong></div>
@@ -321,16 +323,21 @@
       </section>
       <section class="question-context" aria-label="Stimulus atau konteks">
         <p class="question-context-label">Stimulus / konteks</p>
-        <p class="stimulus">${escapeHTML(question.stimulus)}</p>
+        ${question.stimulus ? `<p class="stimulus">${escapeHTML(question.stimulus)}</p>` : ""}
       </section>
       <h2 class="question-prompt">${escapeHTML(question.prompt)}</h2>
-      ${question.answer.length > 1 ? `<p class="answer-instruction">Soal ini membutuhkan lebih dari satu jawaban. Pilih ${question.answer.length} opsi yang benar.</p>` : ""}`;
+      ${question.answer.length > 1 && !question.preserveSourceText ? `<p class="answer-instruction">Soal ini membutuhkan lebih dari satu jawaban. Pilih ${question.answer.length} opsi yang benar.</p>` : ""}`;
     const feedback = document.getElementById("answer-feedback");
     if (quizMode === "practice" && answer.submitted) {
-      const correct = isCorrect(question, answer.selected);
       feedback.hidden = false;
-      feedback.className = `answer-feedback ${correct ? "is-correct" : "is-wrong"}`;
-      feedback.innerHTML = `<strong>${correct ? "Jawabanmu tepat." : `Belum tepat. Kunci: ${answerLabels(question.answer)}.`}</strong><span><b>Pembahasan sederhana:</b> ${escapeHTML(question.explanation)}</span>`;
+      if (question.ungraded) {
+        feedback.className = "answer-feedback is-ungraded";
+        feedback.innerHTML = `<strong>Soal ini tidak dinilai.</strong><span>${escapeHTML(question.explanation)}</span>`;
+      } else {
+        const correct = isCorrect(question, answer.selected);
+        feedback.className = `answer-feedback ${correct ? "is-correct" : "is-wrong"}`;
+        feedback.innerHTML = `<strong>${correct ? "Jawabanmu tepat." : `Belum tepat. Kunci: ${answerLabels(question.answer)}.`}</strong><span><b>Pembahasan sederhana:</b> ${escapeHTML(question.explanation)}</span>`;
+      }
     } else {
       feedback.hidden = true;
       feedback.innerHTML = "";
@@ -341,8 +348,8 @@
       const isLocked = quizMode === "practice" && answer.submitted;
       const classes = ["option-button"];
       if (selected) classes.push("is-selected");
-      if (isLocked && question.answer.includes(index)) classes.push("is-correct");
-      if (isLocked && selected && !question.answer.includes(index)) classes.push("is-wrong");
+      if (isLocked && !question.ungraded && question.answer.includes(index)) classes.push("is-correct");
+      if (isLocked && !question.ungraded && selected && !question.answer.includes(index)) classes.push("is-wrong");
       return `<button type="button" class="${classes.join(" ")}" data-option="${index}" aria-pressed="${selected}" ${isLocked ? "disabled" : ""}>${escapeHTML(option)}</button>`;
     }).join("");
     const submit = document.getElementById("submit-answer");
@@ -399,17 +406,18 @@
 
   function showResults() {
     quizFinished = true;
-    const total = sessionQuestions.length;
-    const answeredQuestions = sessionQuestions.filter(hasAnswer);
+    const ungradedQuestions = sessionQuestions.filter(question => question.ungraded);
+    const gradedQuestions = sessionQuestions.filter(question => !question.ungraded);
+    const answeredQuestions = gradedQuestions.filter(hasAnswer);
     const correctQuestions = answeredQuestions.filter(question => isCorrect(question, state.answers[question.id].selected));
-    const missed = sessionQuestions.filter(question => !isCorrect(question, state.answers[question.id]?.selected || []));
-    const percent = total ? Math.round(correctQuestions.length / total * 100) : 0;
+    const missed = gradedQuestions.filter(question => !isCorrect(question, state.answers[question.id]?.selected || []));
+    const percent = gradedQuestions.length ? Math.round(correctQuestions.length / gradedQuestions.length * 100) : 0;
     const panel = document.getElementById("quiz-results");
     panel.hidden = false;
     const resultTitle = unitSubjects.has(quizSubject) ? `${subjectFullNames[quizSubject]} · ${window.MATERI.find(item => item.id === quizMaterialId)?.title || ""}` : subjectFullNames[quizSubject];
     panel.innerHTML = `<div class="result-header"><div><h2>Hasil latihan</h2><p>${escapeHTML(resultTitle)} · ${quizMode === "exam" ? "Mode simulasi" : "Mode latihan"}</p></div><strong class="result-score">${percent}%</strong></div>
-      <div class="result-breakdown"><span><strong>${correctQuestions.length}</strong> benar</span><span><strong>${answeredQuestions.length - correctQuestions.length}</strong> perlu ditinjau</span><span><strong>${total - answeredQuestions.length}</strong> belum dijawab</span></div>
-      <div class="result-review"><h3>Soal untuk ditinjau</h3>${missed.length ? missed.map(question => `<div class="review-row"><h3>${escapeHTML(question.topic)} · ${escapeHTML(question.prompt)}</h3><p><strong>Kunci:</strong> ${answerLabels(question.answer)}.</p><p>${escapeHTML(question.explanation)}</p><button class="text-button" type="button" data-review-id="${question.id}">Buka soal</button></div>`).join("") : "<p>Semua jawaban tepat. Kerja bagus.</p>"}</div>`;
+      <div class="result-breakdown"><span><strong>${correctQuestions.length}</strong> benar</span><span><strong>${answeredQuestions.length - correctQuestions.length}</strong> perlu ditinjau</span><span><strong>${gradedQuestions.length - answeredQuestions.length}</strong> belum dijawab</span><span><strong>${ungradedQuestions.length}</strong> tidak dinilai</span></div>
+      <div class="result-review"><h3>Soal untuk ditinjau</h3>${missed.length ? missed.map(question => `<div class="review-row"><h3>${escapeHTML(question.topic)} · ${escapeHTML(question.prompt)}</h3><p><strong>Kunci:</strong> ${answerLabels(question.answer)}.</p><p>${escapeHTML(question.explanation)}</p><button class="text-button" type="button" data-review-id="${question.id}">Buka soal</button></div>`).join("") : `<p>${ungradedQuestions.length ? "Semua soal yang dinilai dijawab tepat." : "Semua jawaban tepat. Kerja bagus."}</p>`}${ungradedQuestions.map(question => `<div class="review-row"><h3>Soal ${question.sourceNumber} tidak dinilai</h3><p>${escapeHTML(question.explanation)}</p></div>`).join("")}</div>`;
     queueMotionRefresh("quiz");
     scrollToTarget(panel);
   }

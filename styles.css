@@ -169,6 +169,7 @@ select:focus, input[type="search"]:focus { caret-color: var(--accent); }
 .answer-feedback { margin-top: 1rem; padding: .85rem 1rem; border: 1px solid var(--rule); background: #f8f5ed; }
 .answer-feedback.is-correct { border-color: #a7c5b0; background: var(--green-soft); }
 .answer-feedback.is-wrong { border-color: #d7ada5; background: #f8e6e2; }
+.answer-feedback.is-ungraded { border-color: var(--rule); background: #f2eee7; }
 .answer-feedback strong { display: block; margin-bottom: .2rem; }
 .question-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
 .control-spacer { flex: 1; }
